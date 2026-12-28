@@ -190,10 +190,10 @@
   ];
 
   var LEN_TEXTS = {
-    short: '현',
-    normal: '안치현',
-    long: '포치타를사랑하는안치현의아주긴닉네임',
-    max: '포치타를사랑하는안치현의아주긴닉네임테스트문자열입니다다섯글자!'.slice(0, 32)
+    short: '엄',
+    normal: '엄준식',
+    long: '포치타를사랑하는엄준식의아주긴닉네임',
+    max: '포치타를사랑하는엄준식의아주긴닉네임테스트문자열입니다다섯글자!'.slice(0, 32)
   };
   var LEN_ROWS = [
     { key: 'short', label: '짧게', text: LEN_TEXTS.short },
@@ -206,7 +206,7 @@
   var SAVED_KEY = 'dc-deco:color:saved:v1';
 
   var DEFAULT_STATE = {
-    nickname: '안치현',
+    nickname: '엄준식',
     roleName: '포치타',
     style: 'gradient',
     c1: '#FF8E47',
