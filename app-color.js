@@ -202,14 +202,14 @@
     { key: 'max', label: '최대', text: LEN_TEXTS.max }
   ];
 
-  var STATE_KEY = 'dc-deco:color:state:v2';
+  var STATE_KEY = 'dc-deco:color:state:v3';
   var SAVED_KEY = 'dc-deco:color:saved:v1';
 
   var DEFAULT_STATE = {
     nickname: '엄준식',
     roleName: '화이팅',
     style: 'gradient',
-    c1: '#000000',
+    c1: '#000001',
     c2: '#FFFFFF',
     midOn: false,
     mid: '#FFFFFF',
@@ -536,14 +536,21 @@
       b.classList.toggle('on', b.getAttribute('data-' + attr) === val);
     });
   }
+  function updateBlackWarn() {
+    var bw = document.getElementById('blackWarn');
+    if (!bw) return;
+    var s = state;
+    var used = s.style === 'solid' || s.style === 'gradient';
+    var hasBlack = used && (s.c1 === '#000000' || (s.style !== 'solid' && (s.c2 === '#000000' || (s.midOn && s.mid === '#000000'))));
+    bw.hidden = !hasBlack;
+  }
   function renderOpts() {
     var s = state;
     var isGrad = s.style === 'gradient';
     var isHolo = s.style === 'holo';
     gradOpts.hidden = !isGrad;
     holoNote.hidden = !isHolo;
-    var bw = document.getElementById('blackWarn');
-    if (bw) bw.hidden = isHolo;
+    updateBlackWarn();
     fixedWidthWrap.hidden = !(isGrad && s.widthMode === 'fixed');
     midWrap.hidden = !(isGrad && s.midOn);
     movingChk.closest('.opt-block').hidden = s.style === 'solid';
@@ -816,6 +823,7 @@
     applyRoleStyles();
   }
   function refreshColors() {
+    updateBlackWarn();
     applyGlobals();
     applyRoleStyles();
     renderContrast();
