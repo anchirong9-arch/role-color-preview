@@ -215,14 +215,6 @@
     style: 'gradient',
     c1: '#000001',
     c2: '#FFFFFF',
-    midOn: false,
-    mid: '#FFFFFF',
-    midPos: 50,
-    angle: 90,
-    pos1: 0,
-    pos2: 100,
-    widthMode: 'fit',
-    fixedWidth: 200,
     moving: false,
     theme: 'dark',
     scene: 'chat',
@@ -240,20 +232,7 @@
   var roleInput = document.getElementById('roleInput');
   var nickCount = document.getElementById('nickCount');
   var colorSlots = document.getElementById('colorSlots');
-  var gradOpts = document.getElementById('gradOpts');
   var holoNote = document.getElementById('holoNote');
-  var pos1Range = document.getElementById('pos1Range');
-  var pos2Range = document.getElementById('pos2Range');
-  var pos1Val = document.getElementById('pos1Val');
-  var pos2Val = document.getElementById('pos2Val');
-  var posVal = document.getElementById('posVal');
-  var fixedWidthWrap = document.getElementById('fixedWidthWrap');
-  var fixedWidthRange = document.getElementById('fixedWidthRange');
-  var fixedWidthVal = document.getElementById('fixedWidthVal');
-  var midOn = document.getElementById('midOn');
-  var midWrap = document.getElementById('midWrap');
-  var midPosRange = document.getElementById('midPosRange');
-  var midPosVal = document.getElementById('midPosVal');
   var movingChk = document.getElementById('movingChk');
   var presetCats = document.getElementById('presetCats');
   var presetGrid = document.getElementById('presetGrid');
@@ -282,15 +261,7 @@
       if (typeof o.nickname === 'string') s.nickname = o.nickname.slice(0, 32);
       if (typeof o.roleName === 'string') s.roleName = o.roleName.slice(0, 32);
       if (['solid', 'gradient', 'holo'].indexOf(o.style) >= 0) s.style = o.style;
-      ['c1', 'c2', 'mid'].forEach(function (k) { var h = normHex(o[k]); if (h) s[k] = h; });
-      s.midOn = !!o.midOn;
-      if (typeof o.midPos === 'number') s.midPos = Math.max(0, Math.min(100, Math.round(o.midPos)));
-      if (typeof o.pos1 === 'number') s.pos1 = Math.max(0, Math.min(100, Math.round(o.pos1)));
-      if (typeof o.pos2 === 'number') s.pos2 = Math.max(0, Math.min(100, Math.round(o.pos2)));
-      if (s.pos1 > s.pos2) { var tmp = s.pos1; s.pos1 = s.pos2; s.pos2 = tmp; }
-      s.midPos = Math.max(s.pos1, Math.min(s.pos2, s.midPos));
-      if (o.widthMode === 'fixed' || o.widthMode === 'fit') s.widthMode = o.widthMode;
-      if (typeof o.fixedWidth === 'number') s.fixedWidth = Math.max(60, Math.min(400, Math.round(o.fixedWidth / 10) * 10));
+      ['c1', 'c2'].forEach(function (k) { var h = normHex(o[k]); if (h) s[k] = h; });
       s.moving = !!o.moving;
       if (THEMES[o.theme]) s.theme = o.theme;
       if (['chat', 'members', 'mention', 'profile'].indexOf(o.scene) >= 0) s.scene = o.scene;
@@ -312,21 +283,16 @@
     try { localStorage.setItem(SAVED_KEY, JSON.stringify(arr)); } catch (e) { toast('저장 공간이 부족해서 저장하지 못했어'); }
   }
   function cfgOf(o) {
-    return {
-      style: o.style, c1: o.c1, c2: o.c2, midOn: !!o.midOn, mid: o.mid || '#FFFFFF', midPos: o.midPos == null ? 50 : o.midPos,
-      angle: 90, pos1: o.pos1 == null ? 0 : o.pos1, pos2: o.pos2 == null ? 100 : o.pos2,
-      widthMode: o.widthMode || 'fit', fixedWidth: o.fixedWidth == null ? 200 : o.fixedWidth, moving: !!o.moving
-    };
+    return { style: o.style, c1: o.c1, c2: o.c2, moving: !!o.moving };
+  }
+
   }
 
   // ---------- 스타일 계산 ----------
   function styleColors(cfg) {
     if (cfg.style === 'solid') return [cfg.c1];
     if (cfg.style === 'holo') return HOLO_STOPS.slice();
-    var arr = [cfg.c1];
-    if (cfg.midOn) arr.push(cfg.mid);
-    arr.push(cfg.c2);
-    return arr;
+    return [cfg.c1, cfg.c2];
   }
   function minContrast(cfg, bg) {
     var b = bg || THEMES[cfg.theme || state.theme].bg;
@@ -348,10 +314,7 @@
   function bannerCss(cfg) {
     if (cfg.style === 'solid') return 'linear-gradient(135deg, ' + cfg.c1 + ' 0%, ' + shadeHex(cfg.c1, 0.5) + ' 100%)';
     if (cfg.style === 'holo') return 'linear-gradient(90deg, ' + HOLO_STOPS.join(', ') + ')';
-    var stops = [cfg.c1 + ' ' + cfg.pos1 + '%'];
-    if (cfg.midOn) stops.push(cfg.mid + ' ' + cfg.midPos + '%');
-    stops.push(cfg.c2 + ' ' + cfg.pos2 + '%');
-    return 'linear-gradient(90deg, ' + stops.join(', ') + ')';
+    return 'linear-gradient(90deg, ' + cfg.c1 + ', ' + cfg.c2 + ')';
   }
 
   function applyCfgToEl(el, cfg) {
@@ -363,41 +326,22 @@
       return;
     }
     el.classList.add('grad');
-    var stops, fallback, ang;
+    var stops, fallback;
     if (cfg.style === 'holo') {
       var n = HOLO_STOPS.length;
       stops = HOLO_STOPS.map(function (c, i) { return c + ' ' + Math.round(i / (n - 1) * 100) + '%'; }).join(', ');
       fallback = HOLO_STOPS[n - 1];
-      ang = 90;
     } else {
-      var arr = [cfg.c1 + ' ' + cfg.pos1 + '%'];
-      if (cfg.midOn) arr.push(cfg.mid + ' ' + cfg.midPos + '%');
-      arr.push(cfg.c2 + ' ' + cfg.pos2 + '%');
-      stops = arr.join(', ');
+      stops = cfg.c1 + ', ' + cfg.c2;
       fallback = cfg.c2;
-      ang = 90;
     }
-    var grad = 'linear-gradient(' + ang + 'deg, ' + stops + ')';
-    var fix = cfg.style === 'gradient' && cfg.widthMode === 'fixed';
-    var px = Math.round(cfg.fixedWidth);
+    var grad = 'linear-gradient(90deg, ' + stops + ')';
     var image, size, pos;
     if (cfg.moving) {
-      if (fix) {
-        image = 'linear-gradient(110deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 65%), ' + grad + ', linear-gradient(' + fallback + ', ' + fallback + ')';
-        size = '250% 100%, ' + px + 'px 100%, 100% 100%';
-        pos = '130% 0, 0 0, 0 0';
-        el.classList.add('moving', 'fixed');
-      } else {
-        image = grad + ', linear-gradient(' + fallback + ', ' + fallback + ')';
-        size = '200% 100%, 100% 100%';
-        pos = '0% 50%, 0 0';
-        el.classList.add('moving', 'fit');
-      }
-    } else if (fix) {
       image = grad + ', linear-gradient(' + fallback + ', ' + fallback + ')';
-      size = px + 'px 100%, 100% 100%';
-      pos = '0 0, 0 0';
-      el.classList.add('fixed');
+      size = '200% 100%, 100% 100%';
+      pos = '0% 50%, 0 0';
+      el.classList.add('moving', 'fit');
     } else {
       image = grad + ', linear-gradient(' + fallback + ', ' + fallback + ')';
       size = '100% 100%, 100% 100%';
@@ -501,10 +445,19 @@
     if (key === 'c2') return { title: '색 2', sub: '끝' };
     return { title: '중간 색', sub: '3색' };
   }
+  var EYE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.7 3.3a1 1 0 0 0-1.4 0l-2.8 2.8-1.4-1.4a1 1 0 0 0-1.4 0l-1.4 1.4 7.8 7.8 1.4-1.4a1 1 0 0 0 0-1.4l-1.4-1.4 2.8-2.8a1 1 0 0 0 0-1.4zM12.1 7.5 4.5 15.1a1 1 0 0 0-.3.7v3.7a1 1 0 0 0 1 1h3.7a1 1 0 0 0 .7-.3l7.6-7.6-5.1-5.1z"/></svg>';
   function renderColorSlots() {
     var s = state;
-    var keys = s.style === 'solid' ? ['c1'] : (s.style === 'gradient' && s.midOn ? ['c1', 'mid', 'c2'] : ['c1', 'c2']);
-    colorSlots.innerHTML = keys.map(function (key) {
+    var keys = s.style === 'solid' ? ['c1'] : ['c1', 'c2'];
+    var bar = '';
+    if (s.style === 'gradient') {
+      bar = '<div class="grad-bar">' +
+        '<button type="button" class="eyedrop-btn" data-picker="c1" aria-label="색 1 시작 고르기">' + EYE_SVG + '</button>' +
+        '<span class="grad-bar-fill" id="gradBarFill" style="background:linear-gradient(90deg,' + s.c1 + ',' + s.c2 + ')"></span>' +
+        '<button type="button" class="eyedrop-btn" data-picker="c2" aria-label="색 2 끝 고르기">' + EYE_SVG + '</button>' +
+        '</div>';
+    }
+    colorSlots.innerHTML = bar + keys.map(function (key) {
       var hex = s[key];
       var c = hexToRgb(hex);
       var t = slotTitle(key);
@@ -512,7 +465,7 @@
         '<div class="slot-top"><span class="slot-title">' + t.title + '<small>' + t.sub + '</small></span>' +
         '<span class="slot-meta">RGB ' + c[0] + ', ' + c[1] + ', ' + c[2] + ' · 정수 ' + hexToInt(hex) + '</span></div>' +
         '<div class="slot-row">' +
-        '<input type="color" class="swatch-input" value="' + hex.toLowerCase() + '" aria-label="' + t.title + ' 선택">' +
+        '<button type="button" class="swatch-input" data-picker="' + key + '" aria-label="' + t.title + ' 색 고르기"><span style="background:' + hex + '"></span>' + EYE_SVG + '</button>' +
         '<input type="text" class="hex-input" value="' + hex + '" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="' + t.title + ' HEX">' +
         '<button type="button" class="mini-btn copy-dec" data-key="' + key + '">10진수 복사</button>' +
         '</div>' +
@@ -546,14 +499,16 @@
     if (!slot) return;
     var hex = state[key];
     var c = hexToRgb(hex);
-    var sw = slot.querySelector('.swatch-input');
+    var sw = slot.querySelector('.swatch-input span');
+    if (sw) sw.style.background = hex;
     var hx = slot.querySelector('.hex-input');
-    if (sw && sw.value.toLowerCase() !== hex.toLowerCase()) sw.value = hex.toLowerCase();
     if (hx && document.activeElement !== hx) hx.value = hex;
     if (hx) { hx.classList.remove('invalid'); }
     var err = slot.querySelector('.slot-err'); if (err) err.classList.remove('show');
     var meta = slot.querySelector('.slot-meta');
     if (meta) meta.textContent = 'RGB ' + c[0] + ', ' + c[1] + ', ' + c[2] + ' · 정수 ' + hexToInt(hex);
+    var bar = document.getElementById('gradBarFill');
+    if (bar) bar.style.background = 'linear-gradient(90deg,' + state.c1 + ',' + state.c2 + ')';
   }
 
   // ---------- 그라데이션 옵션 ----------
@@ -569,35 +524,16 @@
     if (!bw) return;
     var s = state;
     var used = s.style === 'solid' || s.style === 'gradient';
-    var hasBlack = used && (s.c1 === '#000000' || (s.style !== 'solid' && (s.c2 === '#000000' || (s.midOn && s.mid === '#000000'))));
+    var hasBlack = used && (s.c1 === '#000000' || (s.style === 'gradient' && s.c2 === '#000000'));
     bw.hidden = !hasBlack;
   }
   function renderOpts() {
     var s = state;
-    var isGrad = s.style === 'gradient';
-    var isHolo = s.style === 'holo';
-    gradOpts.hidden = !isGrad;
-    holoNote.hidden = !isHolo;
+    holoNote.hidden = s.style !== 'holo';
     updateBlackWarn();
-    fixedWidthWrap.hidden = !(isGrad && s.widthMode === 'fixed');
-    midWrap.hidden = !(isGrad && s.midOn);
     movingChk.closest('.opt-block').hidden = s.style === 'solid';
-
-    pos1Range.value = s.pos1; pos2Range.value = s.pos2;
-    pos1Val.textContent = s.pos1 + '%'; pos2Val.textContent = s.pos2 + '%';
-    posVal.textContent = s.pos1 + '% → ' + s.pos2 + '%';
-    midPosRange.min = s.pos1; midPosRange.max = s.pos2;
-    midPosRange.value = s.midPos; midPosVal.textContent = s.midPos + '%';
-    fixedWidthRange.value = s.fixedWidth; fixedWidthVal.textContent = s.fixedWidth + 'px';
     movingChk.checked = s.moving;
-    midOn.checked = s.midOn;
-
     setSeg('#styleSeg', 'style', s.style);
-    setSeg('#widthSeg', 'mode', s.widthMode);
-    setSeg('#wandModeSeg', 'mode', 'contig');
-    Array.prototype.forEach.call(document.querySelectorAll('#fixedChips .chip'), function (c) {
-      c.classList.toggle('on', +c.getAttribute('data-w') === s.fixedWidth);
-    });
   }
 
   // ---------- 테마 ----------
@@ -671,8 +607,7 @@
     var note;
     if (s.style === 'solid') note = '단색은 이름 길이와 상관없이 같은 색이야.';
     else if (s.style === 'holo') note = '홀로그래픽은 글자 폭 전체에 무지개가 펼쳐져서 이름이 길수록 색이 더 많이 보여.';
-    else if (s.widthMode === 'fixed') note = '고정 폭 ' + s.fixedWidth + 'px 모드 — 이름 폭과 상관없이 왼쪽 ' + s.fixedWidth + 'px 구간에서 같은 색이 시작되고, 그 뒤는 끝 색(' + s.c2 + ')으로 이어져.';
-    else note = '이름 길이에 맞춤 모드 — 이름이 길수록 그라데이션이 글자 폭 전체(' + s.pos1 + '%→' + s.pos2 + '%)에 늘어나서 같은 설정인데도 색 위치가 달라 보여.';
+    else note = '디스코드 그라데이션은 이름 전체에 가로로 펼쳐져 — 이름이 길수록 같은 색이 더 넓게 늘어나.';
     lengthNote.textContent = note;
     requestAnimationFrame(measureLengthWidths);
   }
@@ -711,8 +646,7 @@
   function describeCfg(cfg) {
     if (cfg.style === 'solid') return cfg.c1 + ' · 정수 ' + hexToInt(cfg.c1);
     if (cfg.style === 'holo') return '홀로그래픽 고정 색 (근사)' + (cfg.moving ? ' · 움직임' : '');
-    var parts = [cfg.c1 + (cfg.midOn ? ' → ' + cfg.mid : '') + ' → ' + cfg.c2, cfg.pos1 + '%→' + cfg.pos2 + '%'];
-    parts.push(cfg.widthMode === 'fixed' ? '고정 폭 ' + cfg.fixedWidth + 'px' : '이름 길이에 맞춤');
+    var parts = [cfg.c1 + ' → ' + cfg.c2];
     if (cfg.moving) parts.push('움직임');
     return parts.join(' · ');
   }
@@ -746,35 +680,27 @@
       var st = HOLO_STOPS.map(function (c, i) { return c + ' ' + Math.round(i / (n - 1) * 100) + '%'; }).join(', ');
       return 'background: linear-gradient(90deg, ' + st + ');\n-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;';
     }
-    var stops = [s.c1 + ' ' + s.pos1 + '%'];
-    if (s.midOn) stops.push(s.mid + ' ' + s.midPos + '%');
-    stops.push(s.c2 + ' ' + s.pos2 + '%');
-    if (s.widthMode === 'fixed') {
-      return 'background: linear-gradient(90deg, ' + stops.join(', ') + '), ' + s.c2 + ';\n' +
-        'background-size: ' + s.fixedWidth + 'px 100%, 100% 100%;\n' +
-        'background-repeat: no-repeat;\n' +
-        '-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;';
-    }
-    return 'background: linear-gradient(90deg, ' + stops.join(', ') + ');\n' +
+    var stops = s.c1 + ', ' + s.c2;
+    return 'background: linear-gradient(90deg, ' + stops + ');\n' +
       '-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;';
   }
   function hexText() {
     var s = state;
     if (s.style === 'solid') return s.c1;
     if (s.style === 'holo') return HOLO_STOPS.join(' ');
-    return (s.midOn ? [s.c1, s.mid, s.c2] : [s.c1, s.c2]).join(' → ');
+    return [s.c1, s.c2].join(' → ');
   }
   function intText() {
     var s = state;
     if (s.style === 'solid') return String(hexToInt(s.c1));
     if (s.style === 'holo') return '';
-    return (s.midOn ? [s.c1, s.mid, s.c2] : [s.c1, s.c2]).map(hexToInt).join(' → ');
+    return [s.c1, s.c2].map(hexToInt).join(' → ');
   }
   function bothText() {
     var s = state;
     if (s.style === 'solid') return s.c1;
     if (s.style === 'holo') return HOLO_STOPS.join(' ');
-    return (s.midOn ? [s.c1, s.mid, s.c2] : [s.c1, s.c2]).join(' ');
+    return [s.c1, s.c2].join(' ');
   }
   function copyText(text, okMsg) {
     if (!text) { toast('복사할 값이 없어'); return; }
@@ -826,7 +752,7 @@
     var s = state;
     if (s.style === 'holo') { toast('홀로그래픽은 고정 색이라 자동 보정 대상이 아니야'); return; }
     var bg = THEMES[s.theme].bg;
-    var keys = s.style === 'solid' ? ['c1'] : (s.midOn ? ['c1', 'mid', 'c2'] : ['c1', 'c2']);
+    var keys = s.style === 'solid' ? ['c1'] : ['c1', 'c2'];
     var changes = [];
     keys.forEach(function (k) {
       var orig = s[k];
@@ -939,40 +865,29 @@
     return true;
   }
   colorSlots.addEventListener('input', function (e) {
+    if (!e.target.classList.contains('hex-input')) return;
     var slot = e.target.closest('.color-slot');
     if (!slot) return;
     var key = slot.getAttribute('data-key');
     leaveHoloForColorEdit();
-    if (e.target.classList.contains('swatch-input')) {
-      var v = normHex(e.target.value);
-      if (!v) return;
-      state[key] = v;
-      var hx = slot.querySelector('.hex-input');
-      if (hx) { hx.value = v; hx.classList.remove('invalid'); }
-      var err = slot.querySelector('.slot-err'); if (err) err.classList.remove('show');
-      var c = hexToRgb(v);
-      var meta = slot.querySelector('.slot-meta');
-      if (meta) meta.textContent = 'RGB ' + c[0] + ', ' + c[1] + ', ' + c[2] + ' · 정수 ' + hexToInt(v);
+    var nv = normHex(e.target.value);
+    var errEl = slot.querySelector('.slot-err');
+    if (nv) {
+      state[key] = nv;
+      e.target.classList.remove('invalid');
+      if (errEl) errEl.classList.remove('show');
+      var sw = slot.querySelector('.swatch-input span');
+      if (sw) sw.style.background = nv;
+      var cc = hexToRgb(nv);
+      var m = slot.querySelector('.slot-meta');
+      if (m) m.textContent = 'RGB ' + cc[0] + ', ' + cc[1] + ', ' + cc[2] + ' · 정수 ' + hexToInt(nv);
+      var bar = document.getElementById('gradBarFill');
+      if (bar) bar.style.background = 'linear-gradient(90deg,' + state.c1 + ',' + state.c2 + ')';
       refreshColors();
       saveState();
-    } else if (e.target.classList.contains('hex-input')) {
-      var nv = normHex(e.target.value);
-      var errEl = slot.querySelector('.slot-err');
-      if (nv) {
-        state[key] = nv;
-        e.target.classList.remove('invalid');
-        if (errEl) errEl.classList.remove('show');
-        var sw = slot.querySelector('.swatch-input');
-        if (sw) sw.value = nv.toLowerCase();
-        var cc = hexToRgb(nv);
-        var m = slot.querySelector('.slot-meta');
-        if (m) m.textContent = 'RGB ' + cc[0] + ', ' + cc[1] + ', ' + cc[2] + ' · 정수 ' + hexToInt(nv);
-        refreshColors();
-        saveState();
-      } else {
-        e.target.classList.add('invalid');
-        if (errEl) errEl.classList.add('show');
-      }
+    } else {
+      e.target.classList.add('invalid');
+      if (errEl) errEl.classList.add('show');
     }
   });
   colorSlots.addEventListener('change', function (e) {
@@ -985,11 +900,120 @@
     else { e.target.value = state[key]; e.target.classList.remove('invalid'); var err2 = slot.querySelector('.slot-err'); if (err2) err2.classList.remove('show'); }
   });
   colorSlots.addEventListener('click', function (e) {
+    var pk = e.target.closest('[data-picker]');
+    if (pk) { openPicker(pk.getAttribute('data-picker')); return; }
     var b = e.target.closest('.copy-dec');
     if (!b) return;
     var key = b.getAttribute('data-key');
     copyText(String(hexToInt(state[key])), '10진수 ' + hexToInt(state[key]) + ' 복사했어!');
   });
+
+  // ---------- 색 고르기 시트 ----------
+  var pickerOverlay = document.getElementById('pickerOverlay');
+  var pickerTitle = document.getElementById('pickerTitle');
+  var pickerPad = document.getElementById('pickerPad');
+  var pickerCursor = document.getElementById('pickerCursor');
+  var pickerHue = document.getElementById('pickerHue');
+  var pickerHex = document.getElementById('pickerHex');
+  var pickerPreview = document.getElementById('pickerPreview');
+  var pickerSample = document.getElementById('pickerSample');
+  var pickerKey = 'c1';
+  var pickerHsv = { h: 0, s: 1, v: 1 };
+
+  function rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+    if (d !== 0) {
+      if (mx === r) h = ((g - b) / d) % 6;
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60; if (h < 0) h += 360;
+    }
+    var sv = mx === 0 ? 0 : d / mx;
+    return [Math.round(h), sv, mx];
+  }
+  function hsvToRgb(h, s, v) {
+    var c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+  function hsvToHex(h, s, v) {
+    var c = hsvToRgb(h, s, v);
+    return '#' + [c[0], c[1], c[2]].map(function (n) { return ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2).toUpperCase(); }).join('');
+  }
+  function hexToHsv(hex) { var c = hexToRgb(hex); return rgbToHsv(c[0], c[1], c[2]); }
+
+  function drawPad() {
+    var ctx = pickerPad.getContext('2d');
+    var w = pickerPad.width, h = pickerPad.height;
+    ctx.fillStyle = 'hsl(' + pickerHsv.h + ',100%,50%)';
+    ctx.fillRect(0, 0, w, h);
+    var g1 = ctx.createLinearGradient(0, 0, w, 0);
+    g1.addColorStop(0, 'rgba(255,255,255,1)'); g1.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+    var g2 = ctx.createLinearGradient(0, 0, 0, h);
+    g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
+  }
+  function syncPickerUi(hex) {
+    pickerPreview.style.background = hex;
+    pickerCursor.style.left = (pickerHsv.s * 100) + '%';
+    pickerCursor.style.top = ((1 - pickerHsv.v) * 100) + '%';
+    pickerCursor.style.background = hex;
+    pickerHue.value = Math.round(pickerHsv.h);
+    if (document.activeElement !== pickerHex) pickerHex.value = hex;
+  }
+  function applyPicker(h, s, v) {
+    pickerHsv = { h: h, s: s, v: v };
+    var hex = hsvToHex(h, s, v);
+    state[pickerKey] = hex;
+    updateSlotDom(pickerKey);
+    refreshColors();
+    saveState();
+    syncPickerUi(hex);
+  }
+  function openPicker(key) {
+    leaveHoloForColorEdit();
+    pickerKey = state.style === 'solid' ? 'c1' : (key === 'c2' ? 'c2' : 'c1');
+    pickerHsv = hexToHsv(state[pickerKey]);
+    pickerTitle.textContent = state.style === 'solid' ? '색' : (pickerKey === 'c1' ? '색 1 · 시작' : '색 2 · 끝');
+    pickerSample.textContent = state.nickname || '엄준식';
+    pickerOverlay.hidden = false;
+    drawPad();
+    syncPickerUi(state[pickerKey]);
+  }
+  function closePicker() { pickerOverlay.hidden = true; }
+  function padFromEvent(e) {
+    var rect = pickerPad.getBoundingClientRect();
+    var x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    var y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    applyPicker(pickerHsv.h, x, 1 - y);
+  }
+  var padDragging = false;
+  pickerPad.addEventListener('pointerdown', function (e) {
+    padDragging = true;
+    try { pickerPad.setPointerCapture(e.pointerId); } catch (err) {}
+    padFromEvent(e);
+  });
+  pickerPad.addEventListener('pointermove', function (e) { if (padDragging) padFromEvent(e); });
+  pickerPad.addEventListener('pointerup', function () { padDragging = false; });
+  pickerPad.addEventListener('pointercancel', function () { padDragging = false; });
+  pickerHue.addEventListener('input', function () {
+    drawPad();
+    applyPicker(+pickerHue.value, pickerHsv.s, pickerHsv.v);
+  });
+  pickerHex.addEventListener('input', function () {
+    var v = normHex(pickerHex.value);
+    if (!v) return;
+    pickerHsv = hexToHsv(v);
+    drawPad();
+    applyPicker(pickerHsv.h, pickerHsv.s, pickerHsv.v);
+  });
+  document.getElementById('pickerDone').addEventListener('click', closePicker);
+  document.getElementById('pickerClose').addEventListener('click', closePicker);
+  pickerOverlay.addEventListener('click', function (e) { if (e.target === pickerOverlay) closePicker(); });
 
   // 색깔 바로 찍기
   palTargetSeg.addEventListener('click', function (e) {
@@ -1012,71 +1036,6 @@
   });
 
   // 그라데이션 옵션
-  function syncPositions() {
-    pos1Range.value = state.pos1; pos2Range.value = state.pos2;
-    pos1Val.textContent = state.pos1 + '%'; pos2Val.textContent = state.pos2 + '%';
-    posVal.textContent = state.pos1 + '% → ' + state.pos2 + '%';
-    midPosRange.min = state.pos1; midPosRange.max = state.pos2;
-    midPosRange.value = state.midPos; midPosVal.textContent = state.midPos + '%';
-  }
-  pos1Range.addEventListener('input', function () {
-    var v = Math.round(+pos1Range.value);
-    state.pos1 = Math.min(v, state.pos2);
-    state.midPos = Math.max(state.pos1, Math.min(state.pos2, state.midPos));
-    syncPositions();
-    refreshColors();
-    saveState();
-  });
-  pos2Range.addEventListener('input', function () {
-    var v = Math.round(+pos2Range.value);
-    state.pos2 = Math.max(v, state.pos1);
-    state.midPos = Math.max(state.pos1, Math.min(state.pos2, state.midPos));
-    syncPositions();
-    refreshColors();
-    saveState();
-  });
-  midPosRange.addEventListener('input', function () {
-    var v = Math.round(+midPosRange.value);
-    state.midPos = Math.max(state.pos1, Math.min(state.pos2, v));
-    midPosRange.value = state.midPos;
-    midPosVal.textContent = state.midPos + '%';
-    refreshColors();
-    saveState();
-  });
-  fixedWidthRange.addEventListener('input', function () {
-    state.fixedWidth = Math.max(60, Math.min(400, Math.round(+fixedWidthRange.value / 10) * 10));
-    fixedWidthRange.value = state.fixedWidth;
-    fixedWidthVal.textContent = state.fixedWidth + 'px';
-    Array.prototype.forEach.call(document.querySelectorAll('#fixedChips .chip'), function (c) {
-      c.classList.toggle('on', +c.getAttribute('data-w') === state.fixedWidth);
-    });
-    refreshColors();
-    saveState();
-  });
-  document.getElementById('fixedChips').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-w]');
-    if (!b) return;
-    state.fixedWidth = +b.getAttribute('data-w');
-    renderOpts();
-    refreshColors();
-    saveState();
-  });
-  document.getElementById('widthSeg').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-mode]');
-    if (!b) return;
-    state.widthMode = b.getAttribute('data-mode');
-    renderOpts();
-    refreshColors();
-    saveState();
-  });
-  midOn.addEventListener('change', function () {
-    state.midOn = midOn.checked;
-    state.midPos = Math.max(state.pos1, Math.min(state.pos2, state.midPos));
-    renderColorSlots();
-    renderOpts();
-    refreshColors();
-    saveState();
-  });
   movingChk.addEventListener('change', function () {
     state.moving = movingChk.checked;
     refreshColors();
@@ -1130,8 +1089,6 @@
     } else {
       state.c1 = b.getAttribute('data-gc1');
       state.c2 = b.getAttribute('data-gc2');
-      state.pos1 = 0; state.pos2 = 100;
-      if (state.midOn) state.midPos = 50;
       renderColorSlots();
       renderOpts();
       refreshColors();
@@ -1152,8 +1109,7 @@
       var g = GRAD_PRESETS[Math.floor(Math.random() * GRAD_PRESETS.length)];
       var guard = 0;
       while (state.c1 === g.c1 && state.c2 === g.c2 && guard < 10) { g = GRAD_PRESETS[Math.floor(Math.random() * GRAD_PRESETS.length)]; guard++; }
-      state.c1 = g.c1; state.c2 = g.c2; state.pos1 = 0; state.pos2 = 100;
-      if (state.midOn) state.midPos = 50;
+      state.c1 = g.c1; state.c2 = g.c2;
       renderColorSlots();
       renderOpts();
       refreshColors();
@@ -1210,8 +1166,6 @@
     } else if (act.getAttribute('data-act') === 'apply') {
       var cfg = cfgOf(list[idx]);
       Object.keys(cfg).forEach(function (k) { state[k] = cfg[k]; });
-      if (state.pos1 > state.pos2) { var t = state.pos1; state.pos1 = state.pos2; state.pos2 = t; }
-      state.midPos = Math.max(state.pos1, Math.min(state.pos2, state.midPos));
       refreshAll();
       saveState();
       toast('저장한 색을 적용했어');
@@ -1238,14 +1192,11 @@
       fallback = HOLO_STOPS[n - 1];
       angDeg = 90;
     } else {
-      stops = [[cfg.pos1 / 100, cfg.c1]];
-      if (cfg.midOn) stops.push([cfg.midPos / 100, cfg.mid]);
-      stops.push([cfg.pos2 / 100, cfg.c2]);
+      stops = [[0, cfg.c1], [1, cfg.c2]];
       fallback = cfg.c2;
       angDeg = 90;
     }
     var boxW = w;
-    if (cfg.style === 'gradient' && cfg.widthMode === 'fixed') boxW = Math.max(8, cfg.fixedWidth * (fontPx / 16));
     var rad = angDeg * Math.PI / 180;
     var vx = Math.sin(rad), vy = -Math.cos(rad);
     var L = Math.abs(boxW * vx) + Math.abs(h * vy);
@@ -1303,8 +1254,7 @@
     if (s.style === 'solid') hexLabel = 'HEX ' + s.c1 + '  ·  정수 ' + hexToInt(s.c1);
     else if (s.style === 'holo') hexLabel = '홀로그래픽 (고정 색 근사)';
     else {
-      hexLabel = 'HEX ' + s.c1 + (s.midOn ? ' → ' + s.mid : '') + ' → ' + s.c2 +
-        (s.widthMode === 'fixed' ? '  ·  고정 폭 ' + s.fixedWidth + 'px' : '  ·  이름 길이에 맞춤');
+      hexLabel = 'HEX ' + s.c1 + ' → ' + s.c2;
     }
     ctx.fillText(hexLabel, 56, H - 44);
     ctx.textAlign = 'right';

@@ -7,7 +7,7 @@
 <meta name="description" content="디스코드 꾸미기 도구 — 닉네임·역할 색상(단색·그라데이션·홀로그래픽) 미리보기와 이모지 누끼(투명 PNG · 128×128 · 256KB 자동 맞춤)">
 <meta name="theme-color" content="#111214">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1228d">
+<link rel="stylesheet" href="style.css?v=1228e">
 </head>
 <body>
 <header class="site-head">
@@ -68,7 +68,7 @@
       <button type="button" data-style="gradient" class="on">그라데이션</button>
       <button type="button" data-style="holo">홀로그래픽</button>
     </div>
-    <p class="hint">그라데이션·홀로그래픽은 디스코드 <b>Enhanced Role Styles</b>(서버 부스트 3개 필요, PC·웹에서만 설정)야. 실제 디스코드 그라데이션은 <b>가로(→) 2색</b> 고정이야 — 3색·색 위치·고정 폭은 미리보기용 확장이야.</p>
+    <p class="hint">그라데이션·홀로그래픽은 디스코드 <b>Enhanced Role Styles</b>(서버 부스트 3개 필요, PC·웹에서만 설정)야. 실제 디스코드 그라데이션은 <b>가로(→) 2색 고정</b>이야 — 이름 전체에 왼쪽 색에서 오른쪽 색으로 이어져.</p>
 
     <div id="colorSlots"></div>
     <p class="hint">색 상자를 누르면 휴대폰 색 고르기가 열려. <b>HEX 칸</b>에 코드를 직접 써도 돼.</p>
@@ -82,40 +82,6 @@
       </div>
       <div id="palGrid" class="pal-grid"></div>
       <p class="hint">색을 콕 누르면 위에서 고른 자리에 바로 들어가. 여러 색을 톡톡 눌러 보면서 비교해 봐.</p>
-    </div>
-
-    <div id="gradOpts" class="sub-panel">
-      <div class="opt-block">
-        <div class="row-between"><span class="opt-title">색 범위 (비율)</span><span class="val" id="posVal">0% → 100%</span></div>
-        <label class="slider-row"><span>색1 시작</span><input class="range" type="range" id="pos1Range" min="0" max="100" step="1" value="0"><output id="pos1Val">0%</output></label>
-        <label class="slider-row"><span>색2 끝</span><input class="range" type="range" id="pos2Range" min="0" max="100" step="1" value="100"><output id="pos2Val">100%</output></label>
-        <p class="hint">좁히면(예: 20% → 80%) 양 끝에서 색1·색2가 더 넓게 이어져.</p>
-      </div>
-
-      <div class="opt-block">
-        <span class="opt-title">길이 고정</span>
-        <div class="seg small" id="widthSeg" role="tablist" aria-label="그라데이션 폭 기준">
-          <button type="button" data-mode="fit" class="on">이름 길이에 맞춤</button>
-          <button type="button" data-mode="fixed">고정 폭(px)</button>
-        </div>
-        <div id="fixedWidthWrap" hidden>
-          <div class="row-between"><span>고정 폭</span><span class="val" id="fixedWidthVal">200px</span></div>
-          <input class="range" type="range" id="fixedWidthRange" min="60" max="400" step="10" value="200" aria-label="고정 폭">
-          <div class="chip-row" id="fixedChips">
-            <button type="button" class="chip" data-w="120">120px</button>
-            <button type="button" class="chip" data-w="200">200px</button>
-            <button type="button" class="chip" data-w="300">300px</button>
-          </div>
-          <p class="hint">이름이 길어져도 같은 자리에서 색이 시작되고, 고정 폭을 넘는 부분은 끝 색으로 이어져. 짧은 이름은 그 폭 안에서 잘려 보여.</p>
-        </div>
-      </div>
-
-      <div class="opt-block">
-        <label class="check-row"><input type="checkbox" id="midOn"><span>중간 색(3색) 추가 <small>미리보기용 · 실제 디스코드는 2색</small></span></label>
-        <div id="midWrap" hidden>
-          <label class="slider-row"><span>중간 색 위치</span><input class="range" type="range" id="midPosRange" min="0" max="100" step="1" value="50"><output id="midPosVal">50%</output></label>
-        </div>
-      </div>
     </div>
 
     <div id="holoNote" class="sub-panel" hidden>
@@ -307,10 +273,29 @@
   <span class="mini-msg">rocks are really old</span>
 </button>
 
+<!-- 색 고르기 시트 -->
+<div id="pickerOverlay" class="picker-overlay" hidden>
+  <div class="picker-sheet" role="dialog" aria-modal="true" aria-label="색 고르기">
+    <div class="picker-head">
+      <b id="pickerTitle">색 1 · 시작</b>
+      <button type="button" id="pickerDone" class="mini-btn">완료</button>
+    </div>
+    <div class="picker-sample-wrap"><span class="dc-avatar sm"></span><span id="pickerSample" class="role-text">엄준식</span><span class="picker-sample-msg">rocks are really old</span></div>
+    <div class="picker-pad-wrap"><canvas id="pickerPad" class="picker-pad" width="300" height="190"></canvas><span id="pickerCursor" class="picker-cursor"></span></div>
+    <input id="pickerHue" class="picker-hue" type="range" min="0" max="360" step="1" value="0" aria-label="색상(무지개)">
+    <div class="picker-row">
+      <span id="pickerPreview" class="picker-preview"></span>
+      <input id="pickerHex" class="hex-input" type="text" maxlength="7" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="색 HEX 코드">
+      <button type="button" id="pickerClose" class="mini-btn">닫기</button>
+    </div>
+    <p class="hint">사각형을 누르거나 끌면 밝기·채도가, 무지개 막대를 움직이면 색이 바뀌어. 바뀌는 대로 미리보기에 바로 적용돼.</p>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app-color.js?v=1228d"></script>
-<script src="app-cutout.js?v=1228d"></script>
+<script src="app-color.js?v=1228e"></script>
+<script src="app-cutout.js?v=1228e"></script>
 <script>
 (function(){
   var tabColor = document.getElementById('tabColor');
