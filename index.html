@@ -7,7 +7,7 @@
 <meta name="description" content="디스코드 꾸미기 도구 — 닉네임·역할 색상(단색·그라데이션·홀로그래픽) 미리보기와 이모지 누끼(투명 PNG · 128×128 · 256KB 자동 맞춤)">
 <meta name="theme-color" content="#111214">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1228i">
+<link rel="stylesheet" href="style.css?v=1228h">
 </head>
 <body>
 <header class="site-head">
@@ -95,26 +95,44 @@
   </section>
 
   <section class="card">
-    <h2>3. 4개 테마 한눈에 비교</h2>
+    <h2>3. 테마 배경</h2>
+    <div class="theme-grid" id="themeGrid">
+      <button type="button" data-theme="dark" class="theme-btn on"><span class="theme-swatch" style="background:#313338"></span>다크</button>
+      <button type="button" data-theme="darker" class="theme-btn"><span class="theme-swatch" style="background:#1E1F22"></span>어둡게</button>
+      <button type="button" data-theme="onyx" class="theme-btn"><span class="theme-swatch" style="background:#000000"></span>오닉스</button>
+      <button type="button" data-theme="light" class="theme-btn"><span class="theme-swatch" style="background:#FFFFFF"></span>라이트</button>
+    </div>
+    <p class="hint">디스코드 기본 테마를 근사한 색이야. 실제 디스코드와 약간 다를 수 있어.</p>
+  </section>
+
+  <section class="card">
+    <h2>4. 가독성(대비) 검사</h2>
+    <div id="contrastList" class="contrast-list"></div>
+    <button type="button" id="autoFixBtn" class="btn primary wide">✨ 자동 보정 — 대비 4.5:1 넘기기</button>
+    <p class="hint" id="autoFixHint">고른 테마 기준으로 밝기만 조정한 추천 색을 적용해. 그라데이션은 색 중 나쁜 쪽 기준이야.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. 4개 테마 한눈에 비교</h2>
     <div id="themeCompare" class="theme-compare"></div>
   </section>
 
   <section class="card">
-    <h2>4. 이름 길이별 비교</h2>
+    <h2>6. 이름 길이별 비교</h2>
     <p class="hint">같은 색 설정으로 짧은 이름부터 최대 32자까지 — 길이에 따라 색이 어디서 시작·끝나는지 비교해 봐.</p>
     <div id="lengthCompare" class="length-compare theme-dark"></div>
     <p class="hint" id="lengthNote"></p>
   </section>
 
   <section class="card">
-    <h2>5. 프리셋</h2>
+    <h2>7. 프리셋</h2>
     <div class="chip-row" id="presetCats"></div>
     <div id="presetGrid" class="preset-grid"></div>
     <button type="button" id="randomBtn" class="btn wide">🎲 랜덤</button>
   </section>
 
   <section class="card">
-    <h2>6. 복사·저장</h2>
+    <h2>8. 복사·저장</h2>
     <div class="copy-grid">
       <button type="button" class="btn" data-copy="hex">HEX 복사</button>
       <button type="button" class="btn" data-copy="int">10진수 복사</button>
@@ -276,8 +294,8 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app-color.js?v=1228i"></script>
-<script src="app-cutout.js?v=1228i"></script>
+<script src="app-color.js?v=1228h"></script>
+<script src="app-cutout.js?v=1228h"></script>
 <script>
 (function(){
   var tabColor = document.getElementById('tabColor');

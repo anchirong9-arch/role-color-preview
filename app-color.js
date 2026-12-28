@@ -242,9 +242,12 @@
   var palTargetVal = document.getElementById('palTargetVal');
   var palTargetKey = 'c1';
   var savedList = document.getElementById('savedList');
+  var autoFixBtn = document.getElementById('autoFixBtn');
+  var autoFixHint = document.getElementById('autoFixHint');
   var lengthCompare = document.getElementById('lengthCompare');
   var lengthNote = document.getElementById('lengthNote');
   var themeCompare = document.getElementById('themeCompare');
+  var contrastList = document.getElementById('contrastList');
   var sceneTabs = document.getElementById('sceneTabs');
 
   // ---------- 저장 ----------
@@ -533,12 +536,36 @@
 
   // ---------- 테마 ----------
   function renderThemes() {
+    Array.prototype.forEach.call(document.querySelectorAll('#themeGrid .theme-btn'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-theme') === state.theme);
+    });
     Array.prototype.forEach.call(document.querySelectorAll('#sceneTabs button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-scene') === state.scene);
     });
   }
 
-  function renderContrast() {}
+  // ---------- 대비 ----------
+  function renderContrast() {
+    var s = state;
+    contrastList.innerHTML = THEME_ORDER.map(function (k) {
+      var th = THEMES[k];
+      var ratio = minContrast(s, th.bg);
+      var inf = badgeInfo(ratio);
+      return '<button type="button" class="contrast-row ' + (k === s.theme ? 'sel' : '') + '" data-theme="' + k + '">' +
+        '<span class="cr-name"><span class="dot" style="background:' + th.bg + '"></span>' + th.name + (k === s.theme ? ' <small>(현재)</small>' : '') + '</span>' +
+        '<span class="cr-ratio">' + ratio.toFixed(2) + ':1</span>' +
+        '<span class="badge ' + inf[0] + '">' + inf[1] + '</span></button>';
+    }).join('');
+    if (s.style === 'holo') {
+      autoFixBtn.disabled = true;
+      autoFixBtn.textContent = '✨ 자동 보정 (홀로그래픽은 고정 색)';
+      autoFixHint.textContent = '홀로그래픽은 고정 색이라 자동 보정 대상이 아니야.';
+    } else {
+      autoFixBtn.disabled = false;
+      autoFixBtn.textContent = '✨ 자동 보정 — 대비 4.5:1 넘기기';
+      autoFixHint.textContent = '고른 테마(' + THEMES[s.theme].name + ') 기준으로 밝기만 조정한 추천 색을 적용해. 그라데이션은 색 중 나쁜 쪽 기준이야.';
+    }
+  }
 
   function renderThemeCompare() {
     var s = state;
@@ -719,6 +746,26 @@
     }
     return result;
   }
+  function autoFix() {
+    var s = state;
+    if (s.style === 'holo') { toast('홀로그래픽은 고정 색이라 자동 보정 대상이 아니야'); return; }
+    var bg = THEMES[s.theme].bg;
+    var keys = s.style === 'solid' ? ['c1'] : ['c1', 'c2'];
+    var changes = [];
+    keys.forEach(function (k) {
+      var orig = s[k];
+      if (contrastRatio(orig, bg) >= 4.5) return;
+      var fixed = adjustForContrast(orig, bg, 4.5);
+      if (fixed !== orig) { s[k] = fixed; changes.push(orig + ' → ' + fixed); }
+    });
+    if (!changes.length) { toast('이미 대비 4.5:1 이상이라 보정할 게 없어 👍'); return; }
+    renderColorSlots();
+    renderOpts();
+    refreshColors();
+    saveState();
+    toast('자동 보정: ' + changes.join(', '));
+  }
+
   // ---------- 갱신 묶음 ----------
   function updateNickCount() {
     nickCount.textContent = Array.from(state.nickname).length + ' / 32';
@@ -1005,10 +1052,19 @@
     renderLengthCompare();
     saveState();
   }
+  document.getElementById('themeGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-theme]');
+    if (b) setTheme(b.getAttribute('data-theme'));
+  });
+  contrastList.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-theme]');
+    if (b) setTheme(b.getAttribute('data-theme'));
+  });
   themeCompare.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-theme]');
     if (b) setTheme(b.getAttribute('data-theme'));
   });
+  autoFixBtn.addEventListener('click', autoFix);
 
   // ---------- 이벤트: 프리셋 ----------
   presetCats.addEventListener('click', function (e) {
