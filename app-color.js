@@ -941,7 +941,7 @@
     var c = hsvToRgb(h, s, v);
     return '#' + [c[0], c[1], c[2]].map(function (n) { return ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2).toUpperCase(); }).join('');
   }
-  function hexToHsv(hex) { var c = hexToRgb(hex); return rgbToHsv(c[0], c[1], c[2]); }
+  function hexToHsv(hex) { var c = hexToRgb(hex); var h = rgbToHsv(c[0], c[1], c[2]); return { h: h[0], s: h[1], v: h[2] }; }
 
   function drawPad() {
     var ctx = pickerPad.getContext('2d');
