@@ -421,14 +421,14 @@
         '<div class="dc-profile-name"><span class="role-text">' + nick + '</span></div>' +
         '<div class="dc-profile-sub">@anchirong · 오늘 오후 7:38</div>' +
         '<div class="dc-role-tag"><span class="tag-dot"></span><span>' + role + '</span></div>' +
-        '<div class="dc-profile-msg">rocks are really old</div>' +
+        '<div class="dc-profile-msg">안녕하세요</div>' +
         '</div></div>';
     }
     return '<div class="dc-chat">' +
       '<div class="dc-chat-head"><span class="hash">#</span>일반</div>' +
       '<div class="dc-msg"><div class="dc-avatar"></div><div class="dc-msg-body">' +
       '<div class="dc-msg-head"><span class="role-text">' + nick + '</span><span class="dc-time">오늘 오후 7:38</span></div>' +
-      '<div class="dc-msg-text">rocks are really old</div>' +
+      '<div class="dc-msg-text">안녕하세요</div>' +
       '</div></div>' +
       '</div>';
   }
@@ -578,7 +578,7 @@
       var inf = badgeInfo(ratio);
       return '<button type="button" class="theme-compare-row theme-' + k + (k === s.theme ? ' sel' : '') + '" data-theme="' + k + '">' +
         '<span class="tc-meta">' + th.name + '<span class="badge ' + inf[0] + '">' + inf[1] + '</span><span class="tc-ratio">' + ratio.toFixed(2) + ':1</span></span>' +
-        '<span class="tc-line"><span class="dc-avatar sm"></span><span class="role-text">' + nick + '</span><span class="tc-msg">rocks are really old</span></span>' +
+        '<span class="tc-line"><span class="dc-avatar sm"></span><span class="role-text">' + nick + '</span><span class="tc-msg">안녕하세요</span></span>' +
         '</button>';
     }).join('');
     applyRoleStyles();
@@ -1247,7 +1247,7 @@
     ctx.fillText(timeStr, Math.min(168 + tw + 18, W - 56 - timeW), base - 8);
     // 본문
     ctx.font = '400 34px ' + FONT; ctx.fillStyle = th.text;
-    ctx.fillText('rocks are really old', 168, base + 72);
+    ctx.fillText('안녕하세요', 168, base + 72);
     // 아래 정보
     ctx.font = '500 22px ' + FONT; ctx.fillStyle = th.muted;
     var hexLabel;
