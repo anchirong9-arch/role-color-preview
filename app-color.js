@@ -202,15 +202,15 @@
     { key: 'max', label: '최대', text: LEN_TEXTS.max }
   ];
 
-  var STATE_KEY = 'dc-deco:color:state:v1';
+  var STATE_KEY = 'dc-deco:color:state:v2';
   var SAVED_KEY = 'dc-deco:color:saved:v1';
 
   var DEFAULT_STATE = {
     nickname: '엄준식',
     roleName: '화이팅',
     style: 'gradient',
-    c1: '#FF8E47',
-    c2: '#7E94C4',
+    c1: '#000000',
+    c2: '#FFFFFF',
     midOn: false,
     mid: '#FFFFFF',
     midPos: 50,
