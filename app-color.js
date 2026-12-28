@@ -286,8 +286,6 @@
     return { style: o.style, c1: o.c1, c2: o.c2, moving: !!o.moving };
   }
 
-  }
-
   // ---------- 스타일 계산 ----------
   function styleColors(cfg) {
     if (cfg.style === 'solid') return [cfg.c1];
