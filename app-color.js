@@ -192,8 +192,8 @@
   var LEN_TEXTS = {
     short: '엄',
     normal: '엄준식',
-    long: '포치타를사랑하는엄준식의아주긴닉네임',
-    max: '포치타를사랑하는엄준식의아주긴닉네임테스트문자열입니다다섯글자!'.slice(0, 32)
+    long: '엄마가 준비한 식사',
+    max: '엄마가 준비한 식사는 엄준식이 아주 좋아하는 최고의 밥상이다!'.slice(0, 32)
   };
   var LEN_ROWS = [
     { key: 'short', label: '짧게', text: LEN_TEXTS.short },
@@ -207,7 +207,7 @@
 
   var DEFAULT_STATE = {
     nickname: '엄준식',
-    roleName: '포치타',
+    roleName: '화이팅',
     style: 'gradient',
     c1: '#FF8E47',
     c2: '#7E94C4',
@@ -238,8 +238,6 @@
   var colorSlots = document.getElementById('colorSlots');
   var gradOpts = document.getElementById('gradOpts');
   var holoNote = document.getElementById('holoNote');
-  var angleRange = document.getElementById('angleRange');
-  var angleVal = document.getElementById('angleVal');
   var pos1Range = document.getElementById('pos1Range');
   var pos2Range = document.getElementById('pos2Range');
   var pos1Val = document.getElementById('pos1Val');
@@ -279,7 +277,6 @@
       ['c1', 'c2', 'mid'].forEach(function (k) { var h = normHex(o[k]); if (h) s[k] = h; });
       s.midOn = !!o.midOn;
       if (typeof o.midPos === 'number') s.midPos = Math.max(0, Math.min(100, Math.round(o.midPos)));
-      if (typeof o.angle === 'number') s.angle = Math.max(0, Math.min(180, Math.round(o.angle)));
       if (typeof o.pos1 === 'number') s.pos1 = Math.max(0, Math.min(100, Math.round(o.pos1)));
       if (typeof o.pos2 === 'number') s.pos2 = Math.max(0, Math.min(100, Math.round(o.pos2)));
       if (s.pos1 > s.pos2) { var tmp = s.pos1; s.pos1 = s.pos2; s.pos2 = tmp; }
@@ -290,6 +287,7 @@
       if (THEMES[o.theme]) s.theme = o.theme;
       if (['chat', 'members', 'mention', 'profile'].indexOf(o.scene) >= 0) s.scene = o.scene;
       if (['전체', '기본', '파스텔', '네온', '어두운'].indexOf(o.presetCat) >= 0) s.presetCat = o.presetCat;
+      s.angle = 90;
       state = s;
     } catch (e) { /* 무시 */ }
   }
@@ -308,7 +306,7 @@
   function cfgOf(o) {
     return {
       style: o.style, c1: o.c1, c2: o.c2, midOn: !!o.midOn, mid: o.mid || '#FFFFFF', midPos: o.midPos == null ? 50 : o.midPos,
-      angle: o.angle == null ? 90 : o.angle, pos1: o.pos1 == null ? 0 : o.pos1, pos2: o.pos2 == null ? 100 : o.pos2,
+      angle: 90, pos1: o.pos1 == null ? 0 : o.pos1, pos2: o.pos2 == null ? 100 : o.pos2,
       widthMode: o.widthMode || 'fit', fixedWidth: o.fixedWidth == null ? 200 : o.fixedWidth, moving: !!o.moving
     };
   }
@@ -345,7 +343,7 @@
     var stops = [cfg.c1 + ' ' + cfg.pos1 + '%'];
     if (cfg.midOn) stops.push(cfg.mid + ' ' + cfg.midPos + '%');
     stops.push(cfg.c2 + ' ' + cfg.pos2 + '%');
-    return 'linear-gradient(' + cfg.angle + 'deg, ' + stops.join(', ') + ')';
+    return 'linear-gradient(90deg, ' + stops.join(', ') + ')';
   }
 
   function applyCfgToEl(el, cfg) {
@@ -369,7 +367,7 @@
       arr.push(cfg.c2 + ' ' + cfg.pos2 + '%');
       stops = arr.join(', ');
       fallback = cfg.c2;
-      ang = cfg.angle;
+      ang = 90;
     }
     var grad = 'linear-gradient(' + ang + 'deg, ' + stops + ')';
     var fix = cfg.style === 'gradient' && cfg.widthMode === 'fixed';
@@ -497,8 +495,7 @@
   }
   function renderColorSlots() {
     var s = state;
-    if (s.style === 'holo') { colorSlots.innerHTML = ''; return; }
-    var keys = s.style === 'solid' ? ['c1'] : (s.midOn ? ['c1', 'mid', 'c2'] : ['c1', 'c2']);
+    var keys = s.style === 'solid' ? ['c1'] : (s.style === 'gradient' && s.midOn ? ['c1', 'mid', 'c2'] : ['c1', 'c2']);
     colorSlots.innerHTML = keys.map(function (key) {
       var hex = s[key];
       var c = hexToRgb(hex);
@@ -532,11 +529,6 @@
   }
 
   // ---------- 그라데이션 옵션 ----------
-  function angleDir(a) {
-    if (a < 45) return '↑ 위로';
-    if (a <= 135) return '→ 오른쪽';
-    return '↓ 아래로';
-  }
   function setSeg(sel, attr, val) {
     var root = document.querySelector(sel);
     if (!root) return;
@@ -556,8 +548,6 @@
     midWrap.hidden = !(isGrad && s.midOn);
     movingChk.closest('.opt-block').hidden = s.style === 'solid';
 
-    angleRange.value = s.angle;
-    angleVal.textContent = s.angle + '° ' + angleDir(s.angle);
     pos1Range.value = s.pos1; pos2Range.value = s.pos2;
     pos1Val.textContent = s.pos1 + '%'; pos2Val.textContent = s.pos2 + '%';
     posVal.textContent = s.pos1 + '% → ' + s.pos2 + '%';
@@ -659,12 +649,6 @@
     presetCats.innerHTML = cats.map(function (c) {
       return '<button type="button" class="chip ' + (s.presetCat === c ? 'on' : '') + '" data-cat="' + c + '">' + c + '</button>';
     }).join('');
-    if (s.style === 'holo') {
-      presetGrid.innerHTML = '<p class="hint" style="grid-column:1/-1;margin:4px 0">홀로그래픽은 고정 색 계열이라 프리셋이 없어. 단색·그라데이션으로 바꾸면 추천 색이 여기에 보여.</p>';
-      randomBtn.disabled = true;
-      randomBtn.textContent = '🎲 랜덤 (단색·그라데이션에서 써)';
-      return;
-    }
     randomBtn.disabled = false;
     randomBtn.textContent = '🎲 랜덤';
     if (s.style === 'solid') {
@@ -676,7 +660,7 @@
       }).join('');
     } else {
       var glist = GRAD_PRESETS.filter(function (p) { return s.presetCat === '전체' || p.cat === s.presetCat; });
-      presetGrid.innerHTML = glist.map(function (p) {
+      presetGrid.innerHTML = (s.style === 'holo' ? '<p class="hint" style="grid-column:1/-1;margin:4px 0">홀로그래픽은 고정 색이야 — 색을 누르면 그라데이션으로 바뀌면서 적용돼.</p>' : '') + glist.map(function (p) {
         return '<button type="button" class="preset-btn" data-gc1="' + p.c1 + '" data-gc2="' + p.c2 + '" title="' + esc(p.name + ' ' + p.c1 + ' → ' + p.c2) + '">' +
           '<span class="preset-bar" style="background:linear-gradient(90deg, ' + p.c1 + ', ' + p.c2 + ')"></span>' +
           '<span class="preset-name">' + esc(p.name) + '</span>' +
@@ -692,7 +676,7 @@
   function describeCfg(cfg) {
     if (cfg.style === 'solid') return cfg.c1 + ' · 정수 ' + hexToInt(cfg.c1);
     if (cfg.style === 'holo') return '홀로그래픽 고정 색 (근사)' + (cfg.moving ? ' · 움직임' : '');
-    var parts = [cfg.c1 + (cfg.midOn ? ' → ' + cfg.mid : '') + ' → ' + cfg.c2, cfg.angle + '°', cfg.pos1 + '%→' + cfg.pos2 + '%'];
+    var parts = [cfg.c1 + (cfg.midOn ? ' → ' + cfg.mid : '') + ' → ' + cfg.c2, cfg.pos1 + '%→' + cfg.pos2 + '%'];
     parts.push(cfg.widthMode === 'fixed' ? '고정 폭 ' + cfg.fixedWidth + 'px' : '이름 길이에 맞춤');
     if (cfg.moving) parts.push('움직임');
     return parts.join(' · ');
@@ -731,12 +715,12 @@
     if (s.midOn) stops.push(s.mid + ' ' + s.midPos + '%');
     stops.push(s.c2 + ' ' + s.pos2 + '%');
     if (s.widthMode === 'fixed') {
-      return 'background: linear-gradient(' + s.angle + 'deg, ' + stops.join(', ') + '), ' + s.c2 + ';\n' +
+      return 'background: linear-gradient(90deg, ' + stops.join(', ') + '), ' + s.c2 + ';\n' +
         'background-size: ' + s.fixedWidth + 'px 100%, 100% 100%;\n' +
         'background-repeat: no-repeat;\n' +
         '-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;';
     }
-    return 'background: linear-gradient(' + s.angle + 'deg, ' + stops.join(', ') + ');\n' +
+    return 'background: linear-gradient(90deg, ' + stops.join(', ') + ');\n' +
       '-webkit-background-clip: text;\nbackground-clip: text;\ncolor: transparent;';
   }
   function hexText() {
@@ -911,10 +895,18 @@
   });
 
   // 색 슬롯 (위임)
+  function leaveHoloForColorEdit() {
+    if (state.style !== 'holo') return false;
+    state.style = 'gradient';
+    renderOpts();
+    renderPresets();
+    return true;
+  }
   colorSlots.addEventListener('input', function (e) {
     var slot = e.target.closest('.color-slot');
     if (!slot) return;
     var key = slot.getAttribute('data-key');
+    leaveHoloForColorEdit();
     if (e.target.classList.contains('swatch-input')) {
       var v = normHex(e.target.value);
       if (!v) return;
@@ -951,6 +943,7 @@
     if (!e.target.classList.contains('hex-input')) return;
     var slot = e.target.closest('.color-slot');
     var key = slot.getAttribute('data-key');
+    leaveHoloForColorEdit();
     var nv = normHex(e.target.value);
     if (nv) { state[key] = nv; e.target.value = nv; e.target.classList.remove('invalid'); var err = slot.querySelector('.slot-err'); if (err) err.classList.remove('show'); }
     else { e.target.value = state[key]; e.target.classList.remove('invalid'); var err2 = slot.querySelector('.slot-err'); if (err2) err2.classList.remove('show'); }
@@ -963,12 +956,6 @@
   });
 
   // 그라데이션 옵션
-  angleRange.addEventListener('input', function () {
-    state.angle = Math.max(0, Math.min(180, +angleRange.value));
-    angleVal.textContent = state.angle + '° ' + angleDir(state.angle);
-    refreshColors();
-    saveState();
-  });
   function syncPositions() {
     pos1Range.value = state.pos1; pos2Range.value = state.pos2;
     pos1Val.textContent = state.pos1 + '%'; pos2Val.textContent = state.pos2 + '%';
@@ -1077,6 +1064,7 @@
   presetGrid.addEventListener('click', function (e) {
     var b = e.target.closest('.preset-btn');
     if (!b) return;
+    leaveHoloForColorEdit();
     if (b.hasAttribute('data-solid')) {
       state.c1 = b.getAttribute('data-solid');
       renderColorSlots();
@@ -1096,7 +1084,7 @@
     }
   });
   randomBtn.addEventListener('click', function () {
-    if (state.style === 'holo') return;
+    leaveHoloForColorEdit();
     if (state.style === 'solid') {
       var p = SOLID_PRESETS[Math.floor(Math.random() * SOLID_PRESETS.length)];
       state.c1 = p.color;
@@ -1198,7 +1186,7 @@
       if (cfg.midOn) stops.push([cfg.midPos / 100, cfg.mid]);
       stops.push([cfg.pos2 / 100, cfg.c2]);
       fallback = cfg.c2;
-      angDeg = cfg.angle;
+      angDeg = 90;
     }
     var boxW = w;
     if (cfg.style === 'gradient' && cfg.widthMode === 'fixed') boxW = Math.max(8, cfg.fixedWidth * (fontPx / 16));
@@ -1259,7 +1247,7 @@
     if (s.style === 'solid') hexLabel = 'HEX ' + s.c1 + '  ·  정수 ' + hexToInt(s.c1);
     else if (s.style === 'holo') hexLabel = '홀로그래픽 (고정 색 근사)';
     else {
-      hexLabel = 'HEX ' + s.c1 + (s.midOn ? ' → ' + s.mid : '') + ' → ' + s.c2 + '  ·  ' + s.angle + '°' +
+      hexLabel = 'HEX ' + s.c1 + (s.midOn ? ' → ' + s.mid : '') + ' → ' + s.c2 +
         (s.widthMode === 'fixed' ? '  ·  고정 폭 ' + s.fixedWidth + 'px' : '  ·  이름 길이에 맞춤');
     }
     ctx.fillText(hexLabel, 56, H - 44);
