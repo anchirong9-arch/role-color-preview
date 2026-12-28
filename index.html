@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>디스코드 꾸미기 도구 — 닉네임 색상 · 이모지 누끼</title>
+<meta name="description" content="디스코드 꾸미기 도구 — 닉네임·역할 색상(단색·그라데이션·홀로그래픽) 미리보기와 이모지 누끼(투명 PNG · 128×128 · 256KB 자동 맞춤)">
+<meta name="theme-color" content="#111214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <h1>🎨 디스코드 꾸미기 도구</h1>
+    <p class="tagline">닉네임·역할 색상 미리보기 · 이모지 누끼</p>
+    <nav class="tabs" role="tablist" aria-label="도구 선택">
+      <button type="button" class="tab on" id="tabColor" role="tab" aria-selected="true" aria-controls="panelColor">🎨 닉네임·역할 색상</button>
+      <button type="button" class="tab" id="tabCutout" role="tab" aria-selected="false" aria-controls="panelCutout">✂️ 이모지 누끼</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ==================== 탭 1: 닉네임·역할 색상 ==================== -->
+<section id="panelColor" class="tab-panel" role="tabpanel" aria-labelledby="tabColor">
+
+  <section class="card preview-card">
+    <div class="seg scene-tabs" id="sceneTabs" role="tablist" aria-label="미리보기 장면">
+      <button type="button" data-scene="chat" class="on">채팅</button>
+      <button type="button" data-scene="members">멤버 목록</button>
+      <button type="button" data-scene="mention">멘션</button>
+      <button type="button" data-scene="profile">프로필</button>
+    </div>
+    <div class="preview-box theme-dark" id="previewBox"><div id="previewStage"></div></div>
+    <div class="preview-meta">
+      <span class="theme-name" id="previewThemeName">다크</span>
+      <span class="badge" id="previewBadge">잘 보임</span>
+      <span class="ratio" id="previewRatio">—</span>
+      <span class="note-mini">근사 미리보기</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. 닉네임</h2>
+    <label class="field">
+      <span class="field-label">닉네임 <em id="nickCount">3 / 32</em></span>
+      <input id="nickInput" class="input" type="text" maxlength="32" value="안치현" autocomplete="off" placeholder="닉네임 (최대 32자)">
+    </label>
+    <div class="chip-row" id="lenChips">
+      <button type="button" class="chip" data-len="short">짧게</button>
+      <button type="button" class="chip" data-len="normal">보통</button>
+      <button type="button" class="chip" data-len="long">길게</button>
+      <button type="button" class="chip" data-len="max">최대 32자</button>
+    </div>
+    <p class="hint">디스코드 표시 이름 한도 32자 기준. 길 때 채팅 헤더·멤버 목록·멘션 칩에서 어떻게 잘리는지는 위 미리보기의 장면 탭에서 확인해 봐.</p>
+    <label class="field">
+      <span class="field-label">역할 이름 <small>멤버 목록 머리글 · @역할 멘션에 써</small></span>
+      <input id="roleInput" class="input" type="text" maxlength="32" value="포치타" autocomplete="off" placeholder="역할 이름">
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>2. 역할 스타일</h2>
+    <div class="seg" id="styleSeg" role="tablist" aria-label="역할 스타일">
+      <button type="button" data-style="solid">단색</button>
+      <button type="button" data-style="gradient" class="on">그라데이션</button>
+      <button type="button" data-style="holo">홀로그래픽</button>
+    </div>
+    <p class="hint">그라데이션·홀로그래픽은 디스코드 <b>Enhanced Role Styles</b>(서버 부스트 3개 필요, PC·웹에서만 설정)야. 실제 디스코드 그라데이션은 <b>가로(→) 2색</b> 고정 — 각도·3색·색 위치·고정 폭은 미리보기용 확장이야.</p>
+
+    <div id="colorSlots"></div>
+    <p class="hint" id="blackWarn">⚠️ <b>#000000</b>은 디스코드에서 '색 없음'으로 취급돼. 검정으로 보이게 하려면 <b>#000001</b>을 써.</p>
+
+    <div id="gradOpts" class="sub-panel">
+      <div class="row-between"><label for="angleRange">각도</label><span class="val" id="angleVal">90° →</span></div>
+      <input class="range" type="range" id="angleRange" min="0" max="180" step="5" value="90" aria-label="그라데이션 각도">
+      <div class="range-ends"><span>0° ↑ 위로</span><span>90° →</span><span>180° ↓ 아래로</span></div>
+
+      <div class="opt-block">
+        <div class="row-between"><span class="opt-title">색 범위 (비율)</span><span class="val" id="posVal">0% → 100%</span></div>
+        <label class="slider-row"><span>색1 시작</span><input class="range" type="range" id="pos1Range" min="0" max="100" step="1" value="0"><output id="pos1Val">0%</output></label>
+        <label class="slider-row"><span>색2 끝</span><input class="range" type="range" id="pos2Range" min="0" max="100" step="1" value="100"><output id="pos2Val">100%</output></label>
+        <p class="hint">좁히면(예: 20% → 80%) 양 끝에서 색1·색2가 더 넓게 이어져.</p>
+      </div>
+
+      <div class="opt-block">
+        <span class="opt-title">길이 고정</span>
+        <div class="seg small" id="widthSeg" role="tablist" aria-label="그라데이션 폭 기준">
+          <button type="button" data-mode="fit" class="on">이름 길이에 맞춤</button>
+          <button type="button" data-mode="fixed">고정 폭(px)</button>
+        </div>
+        <div id="fixedWidthWrap" hidden>
+          <div class="row-between"><span>고정 폭</span><span class="val" id="fixedWidthVal">200px</span></div>
+          <input class="range" type="range" id="fixedWidthRange" min="60" max="400" step="10" value="200" aria-label="고정 폭">
+          <div class="chip-row" id="fixedChips">
+            <button type="button" class="chip" data-w="120">120px</button>
+            <button type="button" class="chip" data-w="200">200px</button>
+            <button type="button" class="chip" data-w="300">300px</button>
+          </div>
+          <p class="hint">이름이 길어져도 같은 자리에서 색이 시작되고, 고정 폭을 넘는 부분은 끝 색으로 이어져. 짧은 이름은 그 폭 안에서 잘려 보여.</p>
+        </div>
+      </div>
+
+      <div class="opt-block">
+        <label class="check-row"><input type="checkbox" id="midOn"><span>중간 색(3색) 추가 <small>미리보기용 · 실제 디스코드는 2색</small></span></label>
+        <div id="midWrap" hidden>
+          <label class="slider-row"><span>중간 색 위치</span><input class="range" type="range" id="midPosRange" min="0" max="100" step="1" value="50"><output id="midPosVal">50%</output></label>
+        </div>
+      </div>
+    </div>
+
+    <div id="holoNote" class="sub-panel" hidden>
+      <div class="holo-strip" aria-hidden="true"></div>
+      <p class="hint">홀로그래픽은 <b>디스코드 고정 색 계열(무지개빛)</b>을 흉내 낸 근사야. 색은 바꿀 수 없어.</p>
+    </div>
+
+    <div class="opt-block">
+      <label class="check-row"><input type="checkbox" id="movingChk"><span>움직임 <small>그라데이션 흐르기 · 홀로그래픽 반짝임 (기본은 멈춤 · 천천히 움직여)</small></span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. 테마 배경</h2>
+    <div class="theme-grid" id="themeGrid">
+      <button type="button" data-theme="dark" class="theme-btn on"><span class="theme-swatch" style="background:#313338"></span>다크</button>
+      <button type="button" data-theme="darker" class="theme-btn"><span class="theme-swatch" style="background:#1E1F22"></span>어둡게</button>
+      <button type="button" data-theme="onyx" class="theme-btn"><span class="theme-swatch" style="background:#000000"></span>오닉스</button>
+      <button type="button" data-theme="light" class="theme-btn"><span class="theme-swatch" style="background:#FFFFFF"></span>라이트</button>
+    </div>
+    <p class="hint">디스코드 기본 테마를 근사한 색이야. 실제 디스코드와 약간 다를 수 있어.</p>
+  </section>
+
+  <section class="card">
+    <h2>4. 가독성(대비) 검사</h2>
+    <div id="contrastList" class="contrast-list"></div>
+    <button type="button" id="autoFixBtn" class="btn primary wide">✨ 자동 보정 — 대비 4.5:1 넘기기</button>
+    <p class="hint" id="autoFixHint">고른 테마 기준으로 밝기만 조정한 추천 색을 적용해. 그라데이션은 색 중 나쁜 쪽 기준이야.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. 4개 테마 한눈에 비교</h2>
+    <div id="themeCompare" class="theme-compare"></div>
+  </section>
+
+  <section class="card">
+    <h2>6. 이름 길이별 비교</h2>
+    <p class="hint">같은 색 설정으로 짧은 이름부터 최대 32자까지 — 길이에 따라 색이 어디서 시작·끝나는지 비교해 봐.</p>
+    <div id="lengthCompare" class="length-compare theme-dark"></div>
+    <p class="hint" id="lengthNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>7. 프리셋</h2>
+    <div class="chip-row" id="presetCats"></div>
+    <div id="presetGrid" class="preset-grid"></div>
+    <button type="button" id="randomBtn" class="btn wide">🎲 랜덤</button>
+  </section>
+
+  <section class="card">
+    <h2>8. 복사·저장</h2>
+    <div class="copy-grid">
+      <button type="button" class="btn" data-copy="hex">HEX 복사</button>
+      <button type="button" class="btn" data-copy="int">10진수 복사</button>
+      <button type="button" class="btn" data-copy="css">CSS 복사</button>
+      <button type="button" class="btn" data-copy="both" id="copyBothBtn">두 색 한 번에 복사</button>
+    </div>
+    <div class="save-row">
+      <button type="button" id="saveBtn" class="btn primary">★ 이 색 저장</button>
+      <button type="button" id="pngBtn" class="btn">🖼 이미지(PNG)로 저장</button>
+    </div>
+    <div id="savedList" class="saved-list"></div>
+  </section>
+
+  <footer class="foot">
+    <p>💡 디스코드 서버 설정 → 역할 → 역할 스타일에서 색을 넣으면 돼. 그라데이션·홀로그래픽은 서버 부스트 3개가 필요하고 PC·웹에서만 설정할 수 있어.</p>
+    <p class="fine">미리보기 전용이라 디스코드에 실제로 반영되지 않아. 실제 화면과 약간 다를 수 있는 근사야. 닉네임 한도는 디스코드 표시 이름 기준 32자.</p>
+  </footer>
+</section>
+
+<!-- ==================== 탭 2: 이모지 누끼 ==================== -->
+<section id="panelCutout" class="tab-panel" role="tabpanel" aria-labelledby="tabCutout" hidden>
+
+  <section class="card">
+    <h2>1. 이미지 불러오기</h2>
+    <div class="drop-zone" id="dropZone">
+      <p class="drop-title">이미지를 끌어다 놓거나</p>
+      <label class="btn primary file-btn">📂 이미지 선택<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+      <p class="hint">JPG · PNG · WebP · GIF(첫 프레임) · 큰 이미지는 최대 1024px로 줄여 불러와</p>
+      <p class="file-info" id="fileInfo"></p>
+    </div>
+  </section>
+
+  <section class="card" id="editorCard">
+    <h2>2. 배경 지우기</h2>
+    <div id="editorEmpty" class="editor-empty">위에서 이미지를 불러오면 여기에 나타나</div>
+    <div id="editorBox" hidden>
+      <div class="editor-wrap checker" id="editorWrap">
+        <canvas id="editCanvas"></canvas>
+        <div id="cropOverlay" class="crop-overlay" hidden>
+          <div id="cropBox" class="crop-box">
+            <span class="crop-size" id="cropSizeLabel"></span>
+            <span class="crop-handle" id="cropHandle"></span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-row" id="toolRow">
+        <button type="button" class="tool-btn on" data-tool="wand">🪄 마술봉</button>
+        <button type="button" class="tool-btn" data-tool="eraser">🧽 지우개</button>
+        <button type="button" class="tool-btn" data-tool="restore">🖌 되살리기</button>
+        <button type="button" class="tool-btn" data-tool="crop">✂️ 자르기</button>
+      </div>
+      <div class="row-actions">
+        <button type="button" id="undoBtn" class="btn ghost" disabled>↩ 되돌리기</button>
+        <button type="button" id="resetBtn" class="btn ghost">🔄 전체 되돌리기(원본으로)</button>
+      </div>
+
+      <div class="tool-opts" id="optsWand">
+        <p class="hint">지우고 싶은 <b>배경을 캔버스에서 콕 찍어</b> 줘. 허용 오차가 클수록 비슷한 색을 더 넓게 지워.</p>
+        <label class="slider-row"><span>허용 오차</span><input class="range" type="range" id="tolRange" min="0" max="100" step="1" value="18"><output id="tolVal">18</output></label>
+        <div class="seg small" id="wandModeSeg">
+          <button type="button" data-mode="contig" class="on">연결된 곳만</button>
+          <button type="button" data-mode="global">같은 색 전부</button>
+        </div>
+        <button type="button" id="autoEdgeBtn" class="btn wide">🪄 가장자리 자동 지우기</button>
+        <p class="hint">네 모서리 색을 기준으로 가장자리에 이어진 배경을 한 번에 지워.</p>
+      </div>
+
+      <div class="tool-opts" id="optsBrush" hidden>
+        <p class="hint" id="brushHint">캔버스를 손가락으로 문질러 지워. 되살리기는 지운 곳을 원본 색으로 되돌려.</p>
+        <label class="slider-row"><span>브러시 크기</span><input class="range" type="range" id="brushRange" min="10" max="200" step="2" value="80"><output id="brushVal">80px</output></label>
+      </div>
+
+      <div class="tool-opts" id="optsCrop" hidden>
+        <p class="hint">네모를 끌어서 옮기고, <b>오른쪽 아래 손잡이</b>로 크기를 조절해. 결과는 정사각으로 잘려.</p>
+        <button type="button" id="centerCropBtn" class="btn wide">가운데 정사각 자동</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="edgeCard" hidden>
+    <h2>3. 경계 다듬기</h2>
+    <label class="slider-row"><span>가장자리 부드럽게(페더)</span><input class="range" type="range" id="featherRange" min="0" max="4" step="0.5" value="1"><output id="featherVal">1px</output></label>
+    <label class="check-row"><input type="checkbox" id="deconChk" checked><span>배경색 번짐 제거 <small>테두리에 남은 배경색을 빼 줘</small></span></label>
+    <p class="hint">기준 배경색: <span id="bgColorChip" class="bg-chip">—</span> <small>(마술봉으로 찍은 색 · 모서리 색)</small></p>
+  </section>
+
+  <section class="card" id="sizeCard" hidden>
+    <h2>4. 크기·여백</h2>
+    <div class="seg" id="presetSeg">
+      <button type="button" data-preset="emoji" class="on">이모지 128</button>
+      <button type="button" data-preset="sticker">스티커 320</button>
+      <button type="button" data-preset="custom">직접</button>
+    </div>
+    <p class="hint" id="presetHint">디스코드 이모지 권장: 128×128 · 256KB 이하 · PNG/GIF 투명 배경</p>
+    <div class="field" id="customSizeRow" hidden>
+      <span class="field-label">출력 한 변(px, 정사각)</span>
+      <input class="input" type="number" id="customSizeInput" min="16" max="512" step="1" value="256" inputmode="numeric">
+    </div>
+    <label class="slider-row"><span>여백/배율</span><input class="range" type="range" id="padRange" min="0" max="40" step="1" value="0"><output id="padVal">0%</output></label>
+    <p class="hint">여백을 올리면 잘린 네모 바깥까지 조금 더 담아서 모서리에 여유가 생겨.</p>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <h2>5. 저장 전 검수</h2>
+    <div class="result-strip" id="resultStrip">
+      <div class="result-tile">
+        <span class="tile-label">체크</span>
+        <div class="tile-frame checker"><canvas id="resChecker"></canvas></div>
+      </div>
+      <div class="result-tile">
+        <span class="tile-label">다크 #1E1F22</span>
+        <div class="tile-frame" style="background:#1E1F22"><canvas id="resDark"></canvas></div>
+      </div>
+      <div class="result-tile">
+        <span class="tile-label">라이트 #FFFFFF</span>
+        <div class="tile-frame" style="background:#FFFFFF"><canvas id="resLight"></canvas></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:0">옆으로 밀면 체크·다크·라이트 배경을 다 볼 수 있어 (실제 저장 크기 그대로).</p>
+    <div class="size-badge" id="sizeBadge">—</div>
+    <p class="hint" id="fitNote"></p>
+    <button type="button" id="downloadBtn" class="btn primary wide big" disabled>⬇ 투명 PNG 다운로드</button>
+    <p class="hint">GIF는 움직이는 이모지용이라 여기서는 정지 PNG(첫 프레임)만 뽑아. GIF 이모지는 원본 GIF를 그대로 올려야 해.</p>
+  </section>
+
+  <footer class="foot">
+    <p>💡 디스코드 서버 설정 → 이모지(또는 스티커) → 업로드에서 저장한 PNG를 올리면 돼. 이모지 128×128·256KB 이하, 스티커 320×320·512KB 이하가 디스코드 권장 규격이야.</p>
+    <p class="fine">이미지는 브라우저 안에서만 처리돼 — 서버로 아무것도 안 올라가. 지우개·되살리기·마술봉 모두 손가락으로 바로 조작할 수 있어.</p>
+  </footer>
+</section>
+
+</main>
+
+<!-- 하단 미니 미리보기 (색상 탭에서만) -->
+<button type="button" id="miniBar" class="mini-bar" aria-label="미리보기로 올라가기">
+  <span class="mini-label">미리보기</span>
+  <span class="mini-nick-wrap"><span id="miniNick" class="role-text"></span></span>
+  <span class="mini-msg">rocks are really old</span>
+</button>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app-color.js"></script>
+<script src="app-cutout.js"></script>
+<script>
+(function(){
+  var tabColor = document.getElementById('tabColor');
+  var tabCutout = document.getElementById('tabCutout');
+  var panelColor = document.getElementById('panelColor');
+  var panelCutout = document.getElementById('panelCutout');
+  var miniBar = document.getElementById('miniBar');
+  function showTab(name, initial){
+    var isCut = name === 'cutout';
+    panelColor.hidden = isCut;
+    panelCutout.hidden = !isCut;
+    tabColor.classList.toggle('on', !isCut);
+    tabCutout.classList.toggle('on', isCut);
+    tabColor.setAttribute('aria-selected', String(!isCut));
+    tabCutout.setAttribute('aria-selected', String(isCut));
+    document.title = isCut
+      ? '이모지 누끼 — 디스코드 꾸미기 도구'
+      : '닉네임·역할 색상 미리보기 — 디스코드 꾸미기 도구';
+    if (miniBar) miniBar.classList.toggle('off', isCut);
+    var want = '#' + (isCut ? 'cutout' : 'color');
+    if (location.hash !== want) {
+      try { history.replaceState(null, '', want); } catch(e) { location.hash = want.slice(1); }
+    }
+    if (!initial) window.scrollTo(0, 0);
+    try { window.dispatchEvent(new CustomEvent('dcdeco:tab', { detail: { tab: name } })); } catch (e) {}
+  }
+  tabColor.addEventListener('click', function(){ showTab('color'); });
+  tabCutout.addEventListener('click', function(){ showTab('cutout'); });
+  window.addEventListener('hashchange', function(){
+    showTab(location.hash === '#cutout' ? 'cutout' : 'color', true);
+  });
+  showTab(location.hash === '#cutout' ? 'cutout' : 'color', true);
+})();
+</script>
+</body>
+</html>
