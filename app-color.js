@@ -159,7 +159,11 @@
     { name: '더스티 로즈', color: '#B5838D', cat: '어두운' },
     { name: '모브', color: '#A26769', cat: '어두운' },
     { name: '소프트 퍼플', color: '#9D8DF1', cat: '어두운' },
-    { name: '포그', color: '#5C6B73', cat: '어두운' }
+    { name: '포그', color: '#5C6B73', cat: '어두운' },
+    { name: '흰색', color: '#FFFFFF', cat: '기본' },
+    { name: '연회색', color: '#B5BAC1', cat: '기본' },
+    { name: '진회색', color: '#4E5058', cat: '기본' },
+    { name: '검정', color: '#000001', cat: '기본' }
   ];
 
   var GRAD_PRESETS = [
@@ -254,6 +258,10 @@
   var presetCats = document.getElementById('presetCats');
   var presetGrid = document.getElementById('presetGrid');
   var randomBtn = document.getElementById('randomBtn');
+  var palGrid = document.getElementById('palGrid');
+  var palTargetSeg = document.getElementById('palTargetSeg');
+  var palTargetVal = document.getElementById('palTargetVal');
+  var palTargetKey = 'c1';
   var savedList = document.getElementById('savedList');
   var autoFixBtn = document.getElementById('autoFixBtn');
   var autoFixHint = document.getElementById('autoFixHint');
@@ -511,8 +519,28 @@
         '<p class="slot-err">HEX는 #RRGGBB 6자리로 넣어 줘 (예: #FF8E47)</p>' +
         '</div>';
     }).join('');
+    renderPalette();
   }
 
+  function palLabel(k) {
+    if (state.style === 'solid') return '단색';
+    return k === 'c1' ? '색 1 시작' : '색 2 끝';
+  }
+  function renderPalette() {
+    if (!palGrid) return;
+    var onlyOne = state.style === 'solid';
+    if (onlyOne) palTargetKey = 'c1';
+    palTargetSeg.style.display = onlyOne ? 'none' : '';
+    Array.prototype.forEach.call(palTargetSeg.querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-palkey') === palTargetKey);
+    });
+    palTargetVal.textContent = palLabel(palTargetKey);
+    var cur = String(state[palTargetKey] || '').toUpperCase();
+    palGrid.innerHTML = SOLID_PRESETS.map(function (p) {
+      var on = p.color.toUpperCase() === cur ? ' on' : '';
+      return '<button type="button" class="pal-sw' + on + '" data-color="' + p.color + '" aria-label="' + esc(p.name + ' ' + p.color) + '" title="' + esc(p.name + ' ' + p.color) + '"><span style="background:' + p.color + '"></span></button>';
+    }).join('');
+  }
   function updateSlotDom(key) {
     var slot = colorSlots.querySelector('.color-slot[data-key="' + key + '"]');
     if (!slot) return;
@@ -961,6 +989,26 @@
     if (!b) return;
     var key = b.getAttribute('data-key');
     copyText(String(hexToInt(state[key])), '10진수 ' + hexToInt(state[key]) + ' 복사했어!');
+  });
+
+  // 색깔 바로 찍기
+  palTargetSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-palkey]');
+    if (!b) return;
+    palTargetKey = b.getAttribute('data-palkey');
+    renderPalette();
+  });
+  palGrid.addEventListener('click', function (e) {
+    var b = e.target.closest('.pal-sw');
+    if (!b) return;
+    var col = b.getAttribute('data-color');
+    var key = state.style === 'solid' ? 'c1' : palTargetKey;
+    leaveHoloForColorEdit();
+    state[key] = col;
+    renderColorSlots();
+    refreshColors();
+    saveState();
+    toast('색 ' + (key === 'c1' ? '1' : '2') + ' → ' + col);
   });
 
   // 그라데이션 옵션

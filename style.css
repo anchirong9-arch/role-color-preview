@@ -561,3 +561,10 @@ body {
   .card { padding: 18px; }
   .site-head h1 { font-size: 23px; }
 }
+
+/* 색깔 바로 찍기 팔레트 */
+.pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin-top: 10px; }
+.pal-sw { width: 100%; aspect-ratio: 1 / 1; min-height: 44px; padding: 4px; border-radius: 12px; border: 2px solid transparent; background: transparent; cursor: pointer; }
+.pal-sw span { display: block; width: 100%; height: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); }
+.pal-sw.on { border-color: #fff; }
+.pal-sw:active { transform: scale(.94); }
