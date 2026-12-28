@@ -159,11 +159,7 @@
     { name: '더스티 로즈', color: '#B5838D', cat: '어두운' },
     { name: '모브', color: '#A26769', cat: '어두운' },
     { name: '소프트 퍼플', color: '#9D8DF1', cat: '어두운' },
-    { name: '포그', color: '#5C6B73', cat: '어두운' },
-    { name: '흰색', color: '#FFFFFF', cat: '기본' },
-    { name: '연회색', color: '#B5BAC1', cat: '기본' },
-    { name: '진회색', color: '#4E5058', cat: '기본' },
-    { name: '검정', color: '#000001', cat: '기본' }
+    { name: '포그', color: '#5C6B73', cat: '어두운' }
   ];
 
   var GRAD_PRESETS = [
@@ -237,17 +233,10 @@
   var presetCats = document.getElementById('presetCats');
   var presetGrid = document.getElementById('presetGrid');
   var randomBtn = document.getElementById('randomBtn');
-  var palGrid = document.getElementById('palGrid');
-  var palTargetSeg = document.getElementById('palTargetSeg');
-  var palTargetVal = document.getElementById('palTargetVal');
-  var palTargetKey = 'c1';
   var savedList = document.getElementById('savedList');
-  var autoFixBtn = document.getElementById('autoFixBtn');
-  var autoFixHint = document.getElementById('autoFixHint');
   var lengthCompare = document.getElementById('lengthCompare');
   var lengthNote = document.getElementById('lengthNote');
   var themeCompare = document.getElementById('themeCompare');
-  var contrastList = document.getElementById('contrastList');
   var sceneTabs = document.getElementById('sceneTabs');
 
   // ---------- 저장 ----------
@@ -470,28 +459,8 @@
         '<p class="slot-err">HEX는 #RRGGBB 6자리로 넣어 줘 (예: #FF8E47)</p>' +
         '</div>';
     }).join('');
-    renderPalette();
   }
 
-  function palLabel(k) {
-    if (state.style === 'solid') return '단색';
-    return k === 'c1' ? '색 1 시작' : '색 2 끝';
-  }
-  function renderPalette() {
-    if (!palGrid) return;
-    var onlyOne = state.style === 'solid';
-    if (onlyOne) palTargetKey = 'c1';
-    palTargetSeg.style.display = onlyOne ? 'none' : '';
-    Array.prototype.forEach.call(palTargetSeg.querySelectorAll('button'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-palkey') === palTargetKey);
-    });
-    palTargetVal.textContent = palLabel(palTargetKey);
-    var cur = String(state[palTargetKey] || '').toUpperCase();
-    palGrid.innerHTML = SOLID_PRESETS.map(function (p) {
-      var on = p.color.toUpperCase() === cur ? ' on' : '';
-      return '<button type="button" class="pal-sw' + on + '" data-color="' + p.color + '" aria-label="' + esc(p.name + ' ' + p.color) + '" title="' + esc(p.name + ' ' + p.color) + '"><span style="background:' + p.color + '"></span></button>';
-    }).join('');
-  }
   function updateSlotDom(key) {
     var slot = colorSlots.querySelector('.color-slot[data-key="' + key + '"]');
     if (!slot) return;
@@ -536,36 +505,12 @@
 
   // ---------- 테마 ----------
   function renderThemes() {
-    Array.prototype.forEach.call(document.querySelectorAll('#themeGrid .theme-btn'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-theme') === state.theme);
-    });
     Array.prototype.forEach.call(document.querySelectorAll('#sceneTabs button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-scene') === state.scene);
     });
   }
 
-  // ---------- 대비 ----------
-  function renderContrast() {
-    var s = state;
-    contrastList.innerHTML = THEME_ORDER.map(function (k) {
-      var th = THEMES[k];
-      var ratio = minContrast(s, th.bg);
-      var inf = badgeInfo(ratio);
-      return '<button type="button" class="contrast-row ' + (k === s.theme ? 'sel' : '') + '" data-theme="' + k + '">' +
-        '<span class="cr-name"><span class="dot" style="background:' + th.bg + '"></span>' + th.name + (k === s.theme ? ' <small>(현재)</small>' : '') + '</span>' +
-        '<span class="cr-ratio">' + ratio.toFixed(2) + ':1</span>' +
-        '<span class="badge ' + inf[0] + '">' + inf[1] + '</span></button>';
-    }).join('');
-    if (s.style === 'holo') {
-      autoFixBtn.disabled = true;
-      autoFixBtn.textContent = '✨ 자동 보정 (홀로그래픽은 고정 색)';
-      autoFixHint.textContent = '홀로그래픽은 고정 색이라 자동 보정 대상이 아니야.';
-    } else {
-      autoFixBtn.disabled = false;
-      autoFixBtn.textContent = '✨ 자동 보정 — 대비 4.5:1 넘기기';
-      autoFixHint.textContent = '고른 테마(' + THEMES[s.theme].name + ') 기준으로 밝기만 조정한 추천 색을 적용해. 그라데이션은 색 중 나쁜 쪽 기준이야.';
-    }
-  }
+  function renderContrast() {}
 
   function renderThemeCompare() {
     var s = state;
@@ -746,26 +691,6 @@
     }
     return result;
   }
-  function autoFix() {
-    var s = state;
-    if (s.style === 'holo') { toast('홀로그래픽은 고정 색이라 자동 보정 대상이 아니야'); return; }
-    var bg = THEMES[s.theme].bg;
-    var keys = s.style === 'solid' ? ['c1'] : ['c1', 'c2'];
-    var changes = [];
-    keys.forEach(function (k) {
-      var orig = s[k];
-      if (contrastRatio(orig, bg) >= 4.5) return;
-      var fixed = adjustForContrast(orig, bg, 4.5);
-      if (fixed !== orig) { s[k] = fixed; changes.push(orig + ' → ' + fixed); }
-    });
-    if (!changes.length) { toast('이미 대비 4.5:1 이상이라 보정할 게 없어 👍'); return; }
-    renderColorSlots();
-    renderOpts();
-    refreshColors();
-    saveState();
-    toast('자동 보정: ' + changes.join(', '));
-  }
-
   // ---------- 갱신 묶음 ----------
   function updateNickCount() {
     nickCount.textContent = Array.from(state.nickname).length + ' / 32';
@@ -1013,26 +938,6 @@
   document.getElementById('pickerClose').addEventListener('click', closePicker);
   pickerOverlay.addEventListener('click', function (e) { if (e.target === pickerOverlay) closePicker(); });
 
-  // 색깔 바로 찍기
-  palTargetSeg.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-palkey]');
-    if (!b) return;
-    palTargetKey = b.getAttribute('data-palkey');
-    renderPalette();
-  });
-  palGrid.addEventListener('click', function (e) {
-    var b = e.target.closest('.pal-sw');
-    if (!b) return;
-    var col = b.getAttribute('data-color');
-    var key = state.style === 'solid' ? 'c1' : palTargetKey;
-    leaveHoloForColorEdit();
-    state[key] = col;
-    renderColorSlots();
-    refreshColors();
-    saveState();
-    toast('색 ' + (key === 'c1' ? '1' : '2') + ' → ' + col);
-  });
-
   // 그라데이션 옵션
   movingChk.addEventListener('change', function () {
     state.moving = movingChk.checked;
@@ -1052,19 +957,10 @@
     renderLengthCompare();
     saveState();
   }
-  document.getElementById('themeGrid').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-theme]');
-    if (b) setTheme(b.getAttribute('data-theme'));
-  });
-  contrastList.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-theme]');
-    if (b) setTheme(b.getAttribute('data-theme'));
-  });
   themeCompare.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-theme]');
     if (b) setTheme(b.getAttribute('data-theme'));
   });
-  autoFixBtn.addEventListener('click', autoFix);
 
   // ---------- 이벤트: 프리셋 ----------
   presetCats.addEventListener('click', function (e) {

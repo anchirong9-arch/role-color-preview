@@ -43,7 +43,7 @@
   </section>
 
   <section class="card">
-    <h2>1. 닉네임</h2>
+    <h2>닉네임</h2>
     <label class="field">
       <span class="field-label">닉네임 <em id="nickCount">3 / 32</em></span>
       <input id="nickInput" class="input" type="text" maxlength="32" value="엄준식" autocomplete="off" placeholder="닉네임 (최대 32자)">
@@ -62,7 +62,7 @@
   </section>
 
   <section class="card">
-    <h2>2. 역할 스타일</h2>
+    <h2>역할 스타일</h2>
     <div class="seg" id="styleSeg" role="tablist" aria-label="역할 스타일">
       <button type="button" data-style="solid">단색</button>
       <button type="button" data-style="gradient" class="on">그라데이션</button>
@@ -73,16 +73,6 @@
     <div id="colorSlots"></div>
     <p class="hint">색 상자를 누르면 휴대폰 색 고르기가 열려. <b>HEX 칸</b>에 코드를 직접 써도 돼.</p>
     <p class="hint" id="blackWarn">⚠️ <b>#000000</b>은 디스코드에서 '색 없음'으로 취급돼. 검정으로 보이게 하려면 <b>#000001</b>을 써.</p>
-
-    <div class="opt-block" id="palBlock">
-      <div class="row-between"><span class="opt-title">색깔 바로 찍기</span><span class="val" id="palTargetVal">색 1 시작</span></div>
-      <div class="seg small" id="palTargetSeg" role="tablist" aria-label="색을 넣을 자리">
-        <button type="button" data-palkey="c1" class="on">색 1 시작</button>
-        <button type="button" data-palkey="c2">색 2 끝</button>
-      </div>
-      <div id="palGrid" class="pal-grid"></div>
-      <p class="hint">색을 콕 누르면 위에서 고른 자리에 바로 들어가. 여러 색을 톡톡 눌러 보면서 비교해 봐.</p>
-    </div>
 
     <div id="holoNote" class="sub-panel" hidden>
       <div class="holo-strip" aria-hidden="true"></div>
@@ -95,44 +85,26 @@
   </section>
 
   <section class="card">
-    <h2>3. 테마 배경</h2>
-    <div class="theme-grid" id="themeGrid">
-      <button type="button" data-theme="dark" class="theme-btn on"><span class="theme-swatch" style="background:#313338"></span>다크</button>
-      <button type="button" data-theme="darker" class="theme-btn"><span class="theme-swatch" style="background:#1E1F22"></span>어둡게</button>
-      <button type="button" data-theme="onyx" class="theme-btn"><span class="theme-swatch" style="background:#000000"></span>오닉스</button>
-      <button type="button" data-theme="light" class="theme-btn"><span class="theme-swatch" style="background:#FFFFFF"></span>라이트</button>
-    </div>
-    <p class="hint">디스코드 기본 테마를 근사한 색이야. 실제 디스코드와 약간 다를 수 있어.</p>
-  </section>
-
-  <section class="card">
-    <h2>4. 가독성(대비) 검사</h2>
-    <div id="contrastList" class="contrast-list"></div>
-    <button type="button" id="autoFixBtn" class="btn primary wide">✨ 자동 보정 — 대비 4.5:1 넘기기</button>
-    <p class="hint" id="autoFixHint">고른 테마 기준으로 밝기만 조정한 추천 색을 적용해. 그라데이션은 색 중 나쁜 쪽 기준이야.</p>
-  </section>
-
-  <section class="card">
-    <h2>5. 4개 테마 한눈에 비교</h2>
+    <h2>4개 테마 한눈에 비교</h2>
     <div id="themeCompare" class="theme-compare"></div>
   </section>
 
   <section class="card">
-    <h2>6. 이름 길이별 비교</h2>
+    <h2>이름 길이별 비교</h2>
     <p class="hint">같은 색 설정으로 짧은 이름부터 최대 32자까지 — 길이에 따라 색이 어디서 시작·끝나는지 비교해 봐.</p>
     <div id="lengthCompare" class="length-compare theme-dark"></div>
     <p class="hint" id="lengthNote"></p>
   </section>
 
   <section class="card">
-    <h2>7. 프리셋</h2>
+    <h2>프리셋</h2>
     <div class="chip-row" id="presetCats"></div>
     <div id="presetGrid" class="preset-grid"></div>
     <button type="button" id="randomBtn" class="btn wide">🎲 랜덤</button>
   </section>
 
   <section class="card">
-    <h2>8. 복사·저장</h2>
+    <h2>복사·저장</h2>
     <div class="copy-grid">
       <button type="button" class="btn" data-copy="hex">HEX 복사</button>
       <button type="button" class="btn" data-copy="int">10진수 복사</button>
@@ -156,7 +128,7 @@
 <section id="panelCutout" class="tab-panel" role="tabpanel" aria-labelledby="tabCutout" hidden>
 
   <section class="card">
-    <h2>1. 이미지 불러오기</h2>
+    <h2>이미지 불러오기</h2>
     <div class="drop-zone" id="dropZone">
       <p class="drop-title">이미지를 끌어다 놓거나</p>
       <label class="btn primary file-btn">📂 이미지 선택<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
@@ -166,7 +138,7 @@
   </section>
 
   <section class="card" id="editorCard">
-    <h2>2. 배경 지우기</h2>
+    <h2>배경 지우기</h2>
     <div id="editorEmpty" class="editor-empty">위에서 이미지를 불러오면 여기에 나타나</div>
     <div id="editorBox" hidden>
       <div class="editor-wrap checker" id="editorWrap">
@@ -213,14 +185,14 @@
   </section>
 
   <section class="card" id="edgeCard" hidden>
-    <h2>3. 경계 다듬기</h2>
+    <h2>경계 다듬기</h2>
     <label class="slider-row"><span>가장자리 부드럽게(페더)</span><input class="range" type="range" id="featherRange" min="0" max="4" step="0.5" value="1"><output id="featherVal">1px</output></label>
     <label class="check-row"><input type="checkbox" id="deconChk" checked><span>배경색 번짐 제거 <small>테두리에 남은 배경색을 빼 줘</small></span></label>
     <p class="hint">기준 배경색: <span id="bgColorChip" class="bg-chip">—</span> <small>(마술봉으로 찍은 색 · 모서리 색)</small></p>
   </section>
 
   <section class="card" id="sizeCard" hidden>
-    <h2>4. 크기·여백</h2>
+    <h2>크기·여백</h2>
     <div class="seg" id="presetSeg">
       <button type="button" data-preset="emoji" class="on">이모지 128</button>
       <button type="button" data-preset="sticker">스티커 320</button>
@@ -236,7 +208,7 @@
   </section>
 
   <section class="card" id="resultCard" hidden>
-    <h2>5. 저장 전 검수</h2>
+    <h2>저장 전 검수</h2>
     <div class="result-strip" id="resultStrip">
       <div class="result-tile">
         <span class="tile-label">체크</span>
